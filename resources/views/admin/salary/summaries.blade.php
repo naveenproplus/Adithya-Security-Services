@@ -130,7 +130,7 @@ function finalizeSummary(id) {
         confirmButtonText: 'Yes, Finalize',
     }).then(result => {
         if (result.isConfirmed) {
-            $.post(`/admin/salary/summaries/${id}/finalize`, { _token: '{{ csrf_token() }}' })
+            $.post("{{ route('admin.salary.finalize', ['summary' => '__ID__']) }}".replace('__ID__', id), { _token: '{{ csrf_token() }}' })
                 .done(res => {
                     if (res.success) location.reload();
                 });

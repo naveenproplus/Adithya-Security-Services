@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // User login (placeholder until user frontend is implemented)
-Route::get('login', function () {
+Route::get('user/login', function () {
     if (Auth::check() && Auth::user()->user_type === 'user') {
         return redirect('/');
     }
@@ -35,34 +35,34 @@ Route::get('login', function () {
 })->name('user.login');
 
 // Admin unauthorized page
-Route::get('admin/unauthorized', function () {
+Route::get('unauthorized', function () {
     return view('admin.unauthorized');
 })->name('admin.unauthorized');
 
 // Admin Auth and Dashboard routes
-Route::get('admin', function () {
+Route::get('/', function () {
     if (Auth::check() && Auth::user()->user_type === 'admin') {
         return redirect()->route('admin.dashboard');
     }
     return redirect()->route('admin.login');
 });
 
-Route::get('admin/login', function () {
+Route::get('login', function () {
     if (Auth::check() && Auth::user()->user_type === 'admin') {
         return redirect()->route('admin.dashboard');
     }
     return view('admin.auth.login');
 })->name('admin.login');
 
-Route::get('admin/forget-password', function () {
+Route::get('forget-password', function () {
     return view('admin.auth.login');
 })->name('admin.forget-password');
 
-Route::post('admin/login', [AdminAuthController::class, 'login'])->name('admin.login.post');
-Route::get('admin/refresh-csrf-token', [AdminAuthController::class, 'refreshCsrfToken'])->name('admin.refresh-csrf');
+Route::post('login', [AdminAuthController::class, 'login'])->name('admin.login.post');
+Route::get('refresh-csrf-token', [AdminAuthController::class, 'refreshCsrfToken'])->name('admin.refresh-csrf');
 
 // Admin Routes (Protected by admin middleware)
-Route::prefix('admin')->middleware(['admin'])->group(function () {
+Route::middleware(['admin'])->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 

@@ -172,7 +172,7 @@ function saveAttendanceEdit() {
     const status = $('#edit_status').val();
     const shift  = status === 'present' ? $('#edit_shift').val() : null;
     $.ajax({
-        url: `/admin/attendance/${id}`,
+        url: "{{ route('admin.attendance.update', ['attendance' => '__ID__']) }}".replace('__ID__', id),
         method: 'PUT',
         data: { status: status, shift: shift, _token: '{{ csrf_token() }}' },
         success: function(res) {
