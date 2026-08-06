@@ -114,6 +114,35 @@
                             </div>
                         </div>
 
+                        <!-- Salary & Attendance Settings -->
+                        <div class="row">
+                            <div class="col-12">
+                                <h6 class="border-bottom pb-2 mb-3 mt-3">Salary & Attendance</h6>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Salary Month Start Day <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control @error('salary_month_start_day') is-invalid @enderror"
+                                       name="salary_month_start_day" min="1" max="28"
+                                       value="{{ old('salary_month_start_day', $settings['salary_month_start_day'] ?? '1') }}">
+                                <small class="text-muted">Day of month the salary cycle begins (1–28). E.g. 26 means cycle runs 26th to 25th of next month.</small>
+                                @error('salary_month_start_day')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Attendance Backdate Limit (Days) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control @error('attendance_backdate_limit_days') is-invalid @enderror"
+                                       name="attendance_backdate_limit_days" min="0" max="30"
+                                       value="{{ old('attendance_backdate_limit_days', $settings['attendance_backdate_limit_days'] ?? '2') }}">
+                                <small class="text-muted">Number of past days Agents are allowed to mark attendance. 0 = today only. Default: 2.</small>
+                                @error('attendance_backdate_limit_days')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
                         <!-- Backup Settings -->
                         <div class="row">
                             <div class="col-12">

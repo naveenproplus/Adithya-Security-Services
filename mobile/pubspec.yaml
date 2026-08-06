@@ -1,0 +1,24 @@
+name: sai_securities_agent
+description: Sai Securities Service — Agent Mobile App for managing security employee attendance and overtime.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  dio: ^5.7.0
+  flutter_secure_storage: ^9.2.4
+  provider: ^6.1.2
+  intl: ^0.19.0
+  cached_network_image: ^3.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

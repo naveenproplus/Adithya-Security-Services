@@ -13,11 +13,23 @@ class PermissionSeeder extends Seeder
     public function run(): void
     {
         $modules = [
+            // Admin management
             ['model' => 'Roles', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export']],
             ['model' => 'Users', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export', 'Password']],
             ['model' => 'Action Logs', 'permissions' => ['View', 'Export']],
             ['model' => 'Settings', 'permissions' => ['View', 'Edit']],
             ['model' => 'Backups', 'permissions' => ['View']],
+            // Business modules
+            ['model' => 'Agents', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export', 'Password']],
+            ['model' => 'Security Employees', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export']],
+            ['model' => 'Attendance', 'permissions' => ['View', 'Edit', 'Export']],
+            ['model' => 'Support Tickets', 'permissions' => ['View', 'Reply', 'Close', 'Export']],
+            ['model' => 'Overtime', 'permissions' => ['View', 'Edit', 'Export']],
+            ['model' => 'Salary', 'permissions' => ['View', 'Edit', 'Export']],
+            ['model' => 'Advances', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Export']],
+            ['model' => 'Deductions', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Export']],
+            ['model' => 'Finance', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Export']],
+            ['model' => 'Reports', 'permissions' => ['View', 'Export']],
         ];
 
         foreach ($modules as $module) {

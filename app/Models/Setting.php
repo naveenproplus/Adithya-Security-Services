@@ -39,22 +39,19 @@ class Setting extends Model
     }
 
     /**
-     * Get payment method setting
-     *
-     * @return string
+     * Get the configured salary month start day (1–28).
+     * e.g. 26 means the salary period runs 26th–25th of the next month.
      */
-    public static function getPaymentMethod(): string
+    public static function getSalaryMonthStartDay(): int
     {
-        return self::getValue('payment_method', 'payment_gateway');
+        return (int) self::getValue('salary_month_start_day', 1);
     }
 
     /**
-     * Get QR code image path
-     *
-     * @return string|null
+     * Get the attendance backdate limit in days that Agents are allowed to backdate entries.
      */
-    public static function getQrImage(): ?string
+    public static function getAttendanceBackdateLimit(): int
     {
-        return self::getValue('qr_image');
+        return (int) self::getValue('attendance_backdate_limit_days', 2);
     }
 }

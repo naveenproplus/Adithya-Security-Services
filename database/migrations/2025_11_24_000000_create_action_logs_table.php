@@ -19,7 +19,7 @@ return new class extends Migration
             $table->json('old_data')->nullable();              // Old data (before update)
             $table->json('new_data')->nullable();              // New data (after create/update)
             $table->ipAddress('ip')->nullable();               // IP address of user
-            $table->foreignId('user_id')->constrained('users')->restrictOnDelete();         // ID of the user who did it
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();   // ID of the user who did it (null for system/agent actions)
             $table->timestamps();       // When the log was recorded
         });
     }

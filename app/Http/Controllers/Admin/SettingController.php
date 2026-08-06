@@ -42,6 +42,9 @@ class SettingController extends Controller
             'app_linkedin' => 'nullable|url',
             'app_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'is_backup' => 'nullable|in:0,1',
+            // Business settings
+            'salary_month_start_day' => 'required|integer|min:1|max:28',
+            'attendance_backdate_limit_days' => 'required|integer|min:0|max:30',
         ]);
 
         try {
@@ -70,6 +73,8 @@ class SettingController extends Controller
                 'app_twitter',
                 'app_linkedin',
                 'is_backup',
+                'salary_month_start_day',
+                'attendance_backdate_limit_days',
             ];
 
             foreach ($settingsToUpdate as $key) {

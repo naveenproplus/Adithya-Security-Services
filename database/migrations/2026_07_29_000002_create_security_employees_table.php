@@ -1,0 +1,33 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('security_employees', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('agent_id')->constrained('agents')->restrictOnDelete();
+            $table->string('name');
+            $table->string('mobile', 20)->nullable();
+            $table->string('photo')->nullable();
+            $table->text('address')->nullable();
+            $table->string('id_proof_type')->nullable(); // Aadhaar, PAN, etc.
+            $table->string('id_proof_file')->nullable();
+            $table->string('work_location');
+            $table->decimal('daily_salary', 10, 2)->default(0);
+            $table->decimal('extra_hour_rate', 10, 2)->default(0);
+            $table->boolean('is_active')->default(true);
+            $table->softDeletes();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('security_employees');
+    }
+};

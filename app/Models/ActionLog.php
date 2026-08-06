@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class ActionLog extends Model
 {
+    public function agent()
+    {
+        return $this->belongsTo(Agent::class);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -18,6 +23,7 @@ class ActionLog extends Model
         'new_data',
         'ip',
         'user_id',
+        'agent_id',
     ];
 
     protected $casts = [
@@ -36,6 +42,38 @@ class ActionLog extends Model
                 'guard' => $guard,
                 'email' => $user->email,
                 'remember' => $remember,
+                'user_agent' => request()->userAgent(),
+            ],
+            'ip' => request()->ip(),
+        ]);
+    }
+
+    public static function logAgentLogin(Agent $agent): void
+    {
+        static::create([
+            'agent_id' => $agent->id,
+            'model' => Agent::class,
+            'refer_id' => $agent->id,
+            'action' => 'login',
+            'new_data' => [
+                'guard' => 'sanctum',
+                'mobile' => $agent->mobile,
+                'user_agent' => request()->userAgent(),
+            ],
+            'ip' => request()->ip(),
+        ]);
+    }
+
+    public static function logAgentLogout(Agent $agent): void
+    {
+        static::create([
+            'agent_id' => $agent->id,
+            'model' => Agent::class,
+            'refer_id' => $agent->id,
+            'action' => 'logout',
+            'new_data' => [
+                'guard' => 'sanctum',
+                'mobile' => $agent->mobile,
                 'user_agent' => request()->userAgent(),
             ],
             'ip' => request()->ip(),

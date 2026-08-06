@@ -20,6 +20,9 @@
                     @if($log->user)
                         {{ $log->user->name }}
                         <span class="badge bg-primary-transparent ms-1">{{ $log->user->user_type }}</span>
+                    @elseif($log->agent)
+                        {{ $log->agent->name }}
+                        <span class="badge bg-info-transparent ms-1">agent</span>
                     @else
                         -
                     @endif

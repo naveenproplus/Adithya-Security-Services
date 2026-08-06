@@ -24,6 +24,99 @@
                     </a>
                 </li>
 
+                <li class="slide__category"><span class="category-name">Operations</span></li>
+
+                @can('View Agents')
+                <li class="slide">
+                    <a href="{{ route('admin.agents.index') }}" class="side-menu__item{{ request()->routeIs('admin.agents.*') ? ' active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 12a5 5 0 1 0 0-10a5 5 0 0 0 0 10m-7 9a7 7 0 0 1 14 0" color="currentColor"/></svg>
+                        <span class="side-menu__label">Agents</span>
+                    </a>
+                </li>
+                @endcan
+
+                @can('View Security Employees')
+                <li class="slide">
+                    <a href="{{ route('admin.security-employees.index') }}" class="side-menu__item{{ request()->routeIs('admin.security-employees.*') ? ' active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11c1.5 0 2.5-1 2.5-2.5S17.5 6 16 6m4 13c0-2.5-1.5-4.5-4-4.5M2 19c0-3.3 2.7-6 6-6s6 2.7 6 6M8 13a4 4 0 1 0 0-8a4 4 0 0 0 0 8" color="currentColor"/></svg>
+                        <span class="side-menu__label">Security Employees</span>
+                    </a>
+                </li>
+                @endcan
+
+                @can('View Attendance')
+                <li class="slide">
+                    <a href="{{ route('admin.attendance.index') }}" class="side-menu__item{{ request()->routeIs('admin.attendance.*') ? ' active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 2v3m8-3v3M3.5 9h17M3 10.5A2.5 2.5 0 0 1 5.5 8h13A2.5 2.5 0 0 1 21 10.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 19.5zm5.5 5.5l1.5 1.5L14 14" color="currentColor"/></svg>
+                        <span class="side-menu__label">Attendance</span>
+                    </a>
+                </li>
+                @endcan
+
+                @can('View Support Tickets')
+                <li class="slide">
+                    <a href="{{ route('admin.support-tickets.index') }}" class="side-menu__item{{ request()->routeIs('admin.support-tickets.*') ? ' active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.5 14.5h7m-7-5h3.005M8 3.5h8c2.828 0 4.243 0 5.121.879C22 5.257 22 6.672 22 9.5v4c0 2.828 0 4.243-.879 5.121C20.243 19.5 18.828 19.5 16 19.5h-1.086c-.346 0-.519 0-.683.027a1.5 1.5 0 0 0-.44.18c-.144.083-.27.209-.52.46l-1.57 1.57c-.63.63-.944.944-1.306 1.023a1.25 1.25 0 0 1-.79-.043c-.35-.14-.607-.514-1.122-1.262l-.92-1.333c-.221-.32-.332-.48-.475-.594a1.5 1.5 0 0 0-.47-.236C6.39 19.5 6.194 19.5 5.8 19.5c-1.398 0-2.097 0-2.648-.228a3.5 3.5 0 0 1-1.624-1.624C1 16.797 1 16.098 1 14.7V9.5c0-2.828 0-4.243.879-5.121C2.757 3.5 4.172 3.5 7 3.5z" color="currentColor"/></svg>
+                        <span class="side-menu__label">Support Tickets</span>
+                    </a>
+                </li>
+                @endcan
+
+                @can('View Salary')
+                <li class="slide has-sub">
+                    <a href="javascript:void(0);" class="side-menu__item{{ request()->routeIs('admin.salary.*') || request()->routeIs('admin.advances.*') || request()->routeIs('admin.deductions.*') ? ' active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3v18M8 7h2.5a2.5 2.5 0 0 1 0 5H8m0 0h2.5a3 3 0 0 1 0 6H8m0-11V6m0 12v1" color="currentColor"/></svg>
+                        <span class="side-menu__label">Salary</span>
+                        <i class="fe fe-chevron-right side-menu__angle"></i>
+                    </a>
+                    <ul class="slide-menu child1">
+                        <li class="slide">
+                            <a href="{{ route('admin.salary.summaries') }}" class="side-menu__item{{ request()->routeIs('admin.salary.summaries*') ? ' active' : '' }}">Monthly Summaries</a>
+                        </li>
+                        @can('View Advances')
+                        <li class="slide">
+                            <a href="{{ route('admin.advances.index') }}" class="side-menu__item{{ request()->routeIs('admin.advances.*') ? ' active' : '' }}">Advances</a>
+                        </li>
+                        @endcan
+                        @can('View Deductions')
+                        <li class="slide">
+                            <a href="{{ route('admin.deductions.index') }}" class="side-menu__item{{ request()->routeIs('admin.deductions.*') ? ' active' : '' }}">Deductions</a>
+                        </li>
+                        @endcan
+                    </ul>
+                </li>
+                @endcan
+
+                @can('View Finance')
+                <li class="slide has-sub">
+                    <a href="javascript:void(0);" class="side-menu__item{{ request()->routeIs('admin.finance.*') ? ' active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9h18M3 15h18M12 3v18M3 3h18v18H3z" color="currentColor"/></svg>
+                        <span class="side-menu__label">Finance</span>
+                        <i class="fe fe-chevron-right side-menu__angle"></i>
+                    </a>
+                    <ul class="slide-menu child1">
+                        <li class="slide">
+                            <a href="{{ route('admin.finance.revenue.index') }}" class="side-menu__item{{ request()->routeIs('admin.finance.revenue.*') ? ' active' : '' }}">Revenue</a>
+                        </li>
+                        <li class="slide">
+                            <a href="{{ route('admin.finance.expenses.index') }}" class="side-menu__item{{ request()->routeIs('admin.finance.expenses.*') ? ' active' : '' }}">Expenses</a>
+                        </li>
+                        <li class="slide">
+                            <a href="{{ route('admin.finance.pl') }}" class="side-menu__item{{ request()->routeIs('admin.finance.pl') ? ' active' : '' }}">Profit & Loss</a>
+                        </li>
+                    </ul>
+                </li>
+                @endcan
+
+                @can('View Reports')
+                <li class="slide">
+                    <a href="{{ route('admin.reports.index') }}" class="side-menu__item{{ request()->routeIs('admin.reports.*') ? ' active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3M9 17l2 2 4-4m-6 4H3m6 0v4" color="currentColor"/></svg>
+                        <span class="side-menu__label">Reports</span>
+                    </a>
+                </li>
+                @endcan
+
                 <li class="slide__category"><span class="category-name">Management</span></li>
 
                 @can('View Roles')

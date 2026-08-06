@@ -1,10 +1,20 @@
 <?php
 
 use App\Http\Controllers\Admin\ActionLogController;
+use App\Http\Controllers\Admin\AgentController;
+use App\Http\Controllers\Admin\AttendanceController;
+use App\Http\Controllers\Admin\AdvanceController;
 use App\Http\Controllers\Admin\BackupController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeductionController;
+use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SalaryController;
+use App\Http\Controllers\Admin\SecurityEmployeeController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\SupportTicketController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\GeneralController;
@@ -54,9 +64,64 @@ Route::get('admin/refresh-csrf-token', [AdminAuthController::class, 'refreshCsrf
 // Admin Routes (Protected by admin middleware)
 Route::prefix('admin')->middleware(['admin'])->group(function () {
     // Dashboard
-    Route::get('/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+
+    // Agents
+    Route::resource('agents', AgentController::class, ['as' => 'admin']);
+    Route::post('agents/{id}/restore', [AgentController::class, 'restore'])->name('admin.agents.restore');
+
+    // Security Employees
+    Route::resource('security-employees', SecurityEmployeeController::class, ['as' => 'admin']);
+    Route::post('security-employees/{id}/restore', [SecurityEmployeeController::class, 'restore'])->name('admin.security-employees.restore');
+
+    // Attendance
+    Route::controller(AttendanceController::class)->prefix('attendance')->group(function () {
+        Route::get('/', 'index')->name('admin.attendance.index');
+        Route::put('/{attendance}', 'update')->name('admin.attendance.update');
+    });
+
+    // Support Tickets
+    Route::controller(SupportTicketController::class)->prefix('support-tickets')->group(function () {
+        Route::get('/', 'index')->name('admin.support-tickets.index');
+        Route::get('/{supportTicket}', 'show')->name('admin.support-tickets.show');
+        Route::post('/{supportTicket}/reply', 'reply')->name('admin.support-tickets.reply');
+        Route::post('/{supportTicket}/close', 'close')->name('admin.support-tickets.close');
+    });
+
+    // Salary
+    Route::controller(SalaryController::class)->prefix('salary')->group(function () {
+        Route::get('/summaries', 'summaries')->name('admin.salary.summaries');
+        Route::post('/summaries/generate', 'generate')->name('admin.salary.generate');
+        Route::post('/summaries/{summary}/finalize', 'finalize')->name('admin.salary.finalize');
+    });
+
+    // Advances
+    Route::resource('advances', AdvanceController::class, ['as' => 'admin'])->except(['show']);
+
+    // Deductions
+    Route::resource('deductions', DeductionController::class, ['as' => 'admin'])->except(['show']);
+
+    // Finance
+    Route::controller(FinanceController::class)->prefix('finance')->group(function () {
+        Route::get('/revenue', 'revenueIndex')->name('admin.finance.revenue.index');
+        Route::post('/revenue', 'revenueStore')->name('admin.finance.revenue.store');
+        Route::put('/revenue/{revenue}', 'revenueUpdate')->name('admin.finance.revenue.update');
+        Route::delete('/revenue/{revenue}', 'revenueDestroy')->name('admin.finance.revenue.destroy');
+        Route::get('/expenses', 'expensesIndex')->name('admin.finance.expenses.index');
+        Route::post('/expenses', 'expensesStore')->name('admin.finance.expenses.store');
+        Route::put('/expenses/{expense}', 'expensesUpdate')->name('admin.finance.expenses.update');
+        Route::delete('/expenses/{expense}', 'expensesDestroy')->name('admin.finance.expenses.destroy');
+        Route::get('/pl', 'pl')->name('admin.finance.pl');
+    });
+
+    // Reports
+    Route::controller(ReportController::class)->prefix('reports')->group(function () {
+        Route::get('/', 'index')->name('admin.reports.index');
+        Route::get('/attendance', 'attendance')->name('admin.reports.attendance');
+        Route::get('/salary', 'salary')->name('admin.reports.salary');
+        Route::get('/advances', 'advances')->name('admin.reports.advances');
+        Route::get('/expenses', 'expenses')->name('admin.reports.expenses');
+    });
 
     // Logout
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');

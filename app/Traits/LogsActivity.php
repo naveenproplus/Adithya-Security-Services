@@ -2,7 +2,9 @@
 
 namespace App\Traits;
 
+use App\Models\Agent;
 use App\Models\ActionLog;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 trait LogsActivity
@@ -65,15 +67,34 @@ trait LogsActivity
             $newData = array_diff_key($newData, array_flip($sensitiveFields));
         }
 
+        $userId = null;
+        $agentId = null;
+
+        // Prefer explicit web admin guard for backoffice actions.
+        $webUser = Auth::guard('web')->user();
+        if ($webUser instanceof User) {
+            $userId = $webUser->id;
+        }
+
+        // Fallback to currently authenticated actor (e.g. Sanctum Agent API).
+        if ($userId === null) {
+            $actor = Auth::user();
+            if ($actor instanceof Agent) {
+                $agentId = $actor->id;
+            } elseif ($actor instanceof User) {
+                $userId = $actor->id;
+            }
+        }
+
         ActionLog::create([
-            'user_id' => Auth::id(),
+            'user_id' => $userId,
+            'agent_id' => $agentId,
             'model' => get_class($model),
             'refer_id' => $model->id ?? null,
             'action' => $action,
             'old_data' => $oldData ? json_decode(json_encode($oldData), true) : null,
             'new_data' => $newData ? json_decode(json_encode($newData), true) : null,
             'ip' => request()->ip(),
-            'log_time' => now(),
         ]);
     }
 }

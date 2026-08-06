@@ -37,8 +37,12 @@ return [
 
     'guards' => [
         'web' => [
-            'driver' => 'session',
+            'driver'   => 'session',
             'provider' => 'users',
+        ],
+        'sanctum' => [
+            'driver'   => 'sanctum',
+            'provider' => 'agents',
         ],
     ],
 
@@ -62,7 +66,11 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model'  => env('AUTH_MODEL', App\Models\User::class),
+        ],
+        'agents' => [
+            'driver' => 'eloquent',
+            'model'  => App\Models\Agent::class,
         ],
 
         // 'users' => [

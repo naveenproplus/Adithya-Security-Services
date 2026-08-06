@@ -1,5 +1,17 @@
 <div class="my-4 page-header-breadcrumb d-flex align-items-center justify-content-between flex-wrap gap-2">
 </div>
+@php
+    $totalMarked = (int) (($stats['present_today'] ?? 0) + ($stats['absent_today'] ?? 0));
+    $presentRate = $totalMarked > 0 ? round((($stats['present_today'] ?? 0) / $totalMarked) * 100, 1) : 0;
+    $absentRate = $totalMarked > 0 ? round((($stats['absent_today'] ?? 0) / $totalMarked) * 100, 1) : 0;
+    $locationCount = isset($locationSummary) ? $locationSummary->count() : 0;
+    $topAgent = isset($agentSummary) ? $agentSummary->sortByDesc('present_count')->first() : null;
+    $topPresent = (int) ($topAgent->present_count ?? 0);
+
+    $employeeBase = max(1, (int) ($stats['security_personnel'] ?? 0));
+    $agentBase = max(1, (int) ($stats['agents'] ?? 0));
+    $hoursBase = max(1, (int) ceil((float) ($stats['extra_hours_today'] ?? 0)));
+@endphp
 <div class="container-fluid">
     <!-- Start:: row-1 -->
     <div class="row">
@@ -16,16 +28,11 @@
                                                 Security Personnel
                                             </span>
                                             <h4 class="fw-semibold my-2 lh-1">
-                                                {{ $stats['security_personnel'] ?? '—' }}
+                                                {{ $stats['security_personnel'] ?? 'â€”' }}
                                             </h4>
                                             <div class="d-flex align-items-center justify-content-between">
                                                 <span class="fs-12 d-block text-muted">
-                                                    <span class="text-primary me-1 fw-semibold d-inline-flex align-items-center">
-                                                        <i class="ti ti-trending-up me-1 fw-semibold align-middle">
-                                                        </i>
-                                                        0.45%
-                                                    </span>
-                                                    this month
+                                                    Active workforce
                                                 </span>
                                             </div>
                                         </div>
@@ -58,16 +65,11 @@
                                                 Present Today
                                             </span>
                                             <h4 class="fw-semibold my-2 lh-1">
-                                                {{ $stats['present_today'] ?? '—' }}
+                                                {{ $stats['present_today'] ?? 'â€”' }}
                                             </h4>
                                             <div class="d-flex align-items-center justify-content-between">
                                                 <span class="fs-12 d-block text-muted">
-                                                    <span class="text-primary me-1 fw-medium d-inline-flex align-items-center">
-                                                        <i class="ti ti-trending-up me-1 fw-semibold align-middle">
-                                                        </i>
-                                                        4.43%
-                                                    </span>
-                                                    this month
+                                                    Coverage {{ $presentRate }}%
                                                 </span>
                                             </div>
                                         </div>
@@ -90,19 +92,14 @@
                                     <div class="d-flex align-items-start gap-3">
                                         <div class="flex-fill">
                                             <span class="fs-13 fw-medium">
-                                                Agents
+                                                Active Agents
                                             </span>
                                             <h4 class="fw-semibold my-2 lh-1">
-                                                {{ $stats['agents'] ?? '—' }}
+                                                {{ $stats['agents'] ?? 'â€”' }}
                                             </h4>
                                             <div class="d-flex align-items-center justify-content-between">
                                                 <span class="fs-12 d-block text-muted">
-                                                    <span class="text-primary me-1 fw-medium d-inline-flex align-items-center">
-                                                        <i class="ti ti-trending-up me-1 fw-semibold align-middle">
-                                                        </i>
-                                                        1.25%
-                                                    </span>
-                                                    this month
+                                                    Current active roster
                                                 </span>
                                             </div>
                                         </div>
@@ -132,16 +129,11 @@
                                                 Absent Today
                                             </span>
                                             <h4 class="fw-semibold my-2 lh-1">
-                                                {{ $stats['absent_today'] ?? '—' }}
+                                                {{ $stats['absent_today'] ?? 'â€”' }}
                                             </h4>
                                             <div class="d-flex align-items-center justify-content-between">
                                                 <span class="fs-12 d-block text-muted">
-                                                    <span class="text-danger me-1 fw-medium d-inline-flex align-items-center">
-                                                        <i class="ti ti-trending-down me-1 fw-semibold align-middle">
-                                                        </i>
-                                                        2.97%
-                                                    </span>
-                                                    this month
+                                                    Absence {{ $absentRate }}%
                                                 </span>
                                             </div>
                                         </div>
@@ -186,61 +178,61 @@
                                 <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4">
                                     <div class="mb-1">
                                         <span class="mt-1 fs-16 fw-semibold">
-                                            8.56k
+                                            {{ $stats['security_personnel'] ?? 0 }}
                                         </span>
                                         <span class="badge bg-primary-transparent text-primary rounded-pill mx-1">
                                             <i class="ti ti-arrow-narrow-up me-1 fs-12">
                                             </i>
-                                            0.25%
+                                            Live
                                         </span>
                                     </div>
                                     <div>
-                                        Designing
+                                        Security Personnel
                                     </div>
                                 </div>
                                 <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4">
                                     <div class="mb-1">
                                         <span class="mt-1 fs-16 fw-semibold">
-                                            $38.15k
+                                            {{ $stats['present_today'] ?? 0 }}
                                         </span>
                                         <span class="badge bg-primary-transparent text-primary rounded-pill mx-1">
                                             <i class="ti ti-arrow-narrow-up me-1 fs-12">
                                             </i>
-                                            0.33%
+                                            {{ $presentRate }}%
                                         </span>
                                     </div>
                                     <div>
-                                        Developig
+                                        Present Today
                                     </div>
                                 </div>
                                 <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4">
                                     <div class="mb-1">
                                         <span class="mt-1 fs-16 fw-semibold">
-                                            $58.5k
+                                            {{ $stats['absent_today'] ?? 0 }}
                                         </span>
                                         <span class="badge bg-danger-transparent text-danger rounded-pill mx-1">
                                             <i class="ti ti-arrow-narrow-down me-1 fs-12">
                                             </i>
-                                            0.15%
+                                            {{ $absentRate }}%
                                         </span>
                                     </div>
                                     <div>
-                                        Marketing
+                                        Absent Today
                                     </div>
                                 </div>
                                 <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4">
                                     <div class="mb-1">
                                         <span class="mt-1 fs-16 fw-semibold">
-                                            $58.5k
+                                            {{ number_format($stats['extra_hours_today'] ?? 0, 1) }}h
                                         </span>
-                                        <span class="badge bg-danger-transparent text-danger rounded-pill mx-1">
-                                            <i class="ti ti-arrow-narrow-down me-1 fs-12">
+                                        <span class="badge bg-warning-transparent text-warning rounded-pill mx-1">
+                                            <i class="ti ti-time-line me-1 fs-12">
                                             </i>
-                                            0.15%
+                                            Today
                                         </span>
                                     </div>
                                     <div>
-                                        Testing
+                                        Extra Hours
                                     </div>
                                 </div>
                             </div>
@@ -261,13 +253,13 @@
                         <div class="col-xl-9">
                             <div>
                                 <h5 class="mb-2 fw-semibold">
-                                    Congratulations !
+                                    Operations Snapshot
                                 </h5>
                                 <p class="mb-3">
-                                    We are proud to announce the successful 13 major projects.
+                                    Attendance and deployment metrics are synced from live operational records.
                                 </p>
-                                <a href="javascript:void(0);" class="fw-semibold text-secondary text-decoration-underline">
-                                    Overall Percentage
+                                <a href="{{ route('admin.reports.index') }}" class="fw-semibold text-secondary text-decoration-underline">
+                                    Open Reports
                                     <i class="ti ti-arrow-narrow-right">
                                     </i>
                                 </a>
@@ -282,9 +274,9 @@
             <div class="card custom-card">
                 <div class="card-header justify-content-between pb-2">
                     <div class="card-title">
-                        Recruitment Pipeline
+                        Operations Pipeline
                     </div>
-                    <a href="javascript:void(0);" class="fs-12 text-muted fw-medium d-inline-flex align-items-center">
+                    <a href="{{ route('admin.attendance.index') }}" class="fs-12 text-muted fw-medium d-inline-flex align-items-center">
                         View All
                         <i class="ti ti-arrow-narrow-right ms-1">
                         </i>
@@ -302,20 +294,20 @@
                                         </span>
                                     </div>
                                     <div class="fw-semibold">
-                                        Total Applications
+                                        Security Personnel
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center justify-content-end gap-2">
                                     <span class="badge bg-primary-transparent">
-                                        3.5%
+                                        Live
                                     </span>
                                     <div class="fw-semibold">
-                                        $25,000
+                                        {{ $stats['security_personnel'] ?? 0 }}
                                     </div>
                                 </div>
                             </div>
-                            <div class="progress progress-xs" role="progressbar" aria-valuenow="95" aria-valuemin="0" aria-valuemax="100">
-                                <div class="progress-bar bg-primary progress-bar-striped" style="width: 95%">
+                            <div class="progress progress-xs" role="progressbar" aria-valuenow="{{ min(100, round((($stats['security_personnel'] ?? 0) / $employeeBase) * 100)) }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-primary progress-bar-striped" style="width: {{ min(100, round((($stats['security_personnel'] ?? 0) / $employeeBase) * 100)) }}%">
                                 </div>
                             </div>
                         </li>
@@ -329,20 +321,20 @@
                                         </span>
                                     </div>
                                     <div class="fw-semibold">
-                                        Interviewed
+                                        Present Today
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center justify-content-end gap-2">
                                     <span class="badge bg-secondary-transparent">
-                                        2.8%
+                                        {{ $presentRate }}%
                                     </span>
                                     <div class="fw-semibold">
-                                        $15,000
+                                        {{ $stats['present_today'] ?? 0 }}
                                     </div>
                                 </div>
                             </div>
-                            <div class="progress progress-xs" role="progressbar" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">
-                                <div class="progress-bar bg-secondary progress-bar-striped" style="width: 85%">
+                            <div class="progress progress-xs" role="progressbar" aria-valuenow="{{ min(100, round((($stats['present_today'] ?? 0) / $employeeBase) * 100)) }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-secondary progress-bar-striped" style="width: {{ min(100, round((($stats['present_today'] ?? 0) / $employeeBase) * 100)) }}%">
                                 </div>
                             </div>
                         </li>
@@ -356,20 +348,20 @@
                                         </span>
                                     </div>
                                     <div class="fw-semibold">
-                                        Shortlisted
+                                        Absent Today
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center justify-content-end gap-2">
                                     <span class="badge bg-danger-transparent">
-                                        3.0%
+                                        {{ $absentRate }}%
                                     </span>
                                     <div class="fw-semibold">
-                                        $6,500
+                                        {{ $stats['absent_today'] ?? 0 }}
                                     </div>
                                 </div>
                             </div>
-                            <div class="progress progress-xs" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
-                                <div class="progress-bar bg-danger progress-bar-striped" style="width: 75%">
+                            <div class="progress progress-xs" role="progressbar" aria-valuenow="{{ min(100, round((($stats['absent_today'] ?? 0) / $employeeBase) * 100)) }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-danger progress-bar-striped" style="width: {{ min(100, round((($stats['absent_today'] ?? 0) / $employeeBase) * 100)) }}%">
                                 </div>
                             </div>
                         </li>
@@ -383,20 +375,20 @@
                                         </span>
                                     </div>
                                     <div class="fw-semibold">
-                                        Rejected
+                                        Active Agents
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center justify-content-end gap-2">
                                     <span class="badge bg-warning-transparent">
-                                        2.5%
+                                        Live
                                     </span>
                                     <div class="fw-semibold">
-                                        $4,000
+                                        {{ $stats['agents'] ?? 0 }}
                                     </div>
                                 </div>
                             </div>
-                            <div class="progress progress-xs" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100">
-                                <div class="progress-bar bg-warning progress-bar-striped" style="width: 65%">
+                            <div class="progress progress-xs" role="progressbar" aria-valuenow="{{ min(100, round((($stats['agents'] ?? 0) / $agentBase) * 100)) }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-warning progress-bar-striped" style="width: {{ min(100, round((($stats['agents'] ?? 0) / $agentBase) * 100)) }}%">
                                 </div>
                             </div>
                         </li>
@@ -410,20 +402,20 @@
                                         </span>
                                     </div>
                                     <div class="fw-semibold">
-                                        Blocked
+                                        Overtime Hours
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center justify-content-end gap-2">
                                     <span class="badge bg-info-transparent">
-                                        4.0%
+                                        Top {{ $topPresent }}
                                     </span>
                                     <div class="fw-semibold">
-                                        $8,000
+                                        {{ number_format($stats['extra_hours_today'] ?? 0, 1) }}h
                                     </div>
                                 </div>
                             </div>
-                            <div class="progress progress-xs" role="progressbar" aria-valuenow="45" aria-valuemin="0" aria-valuemax="100">
-                                <div class="progress-bar bg-info progress-bar-striped" style="width: 45%">
+                            <div class="progress progress-xs" role="progressbar" aria-valuenow="{{ min(100, round((($stats['extra_hours_today'] ?? 0) / $hoursBase) * 100)) }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-info progress-bar-striped" style="width: {{ min(100, round((($stats['extra_hours_today'] ?? 0) / $hoursBase) * 100)) }}%">
                                 </div>
                             </div>
                         </li>
@@ -433,631 +425,24 @@
         </div>
     </div>
     <!-- End:: row-1 -->
-    <!-- Start:: row-2 -->
-    <div class="row">
-        <div class="col-xxl-3 col-xl-6">
-            <div class="card custom-card">
-                <div class="card-header justify-content-between pb-2">
-                    <div class="card-title">
-                        Hiring Sources
-                    </div>
-                    <div class="dropdown">
-                        <a href="javascript:void(0);" class="btn btn-primary-light btn-sm btn-wave waves-effect waves-light" data-bs-toggle="dropdown" aria-expanded="false">
-                            Sort By
-                            <i class="ri-arrow-down-s-line align-middle ms-1 d-inline-block">
-                            </i>
-                        </a>
-                        <ul class="dropdown-menu" role="menu">
-                            <li>
-                                <a class="dropdown-item" href="javascript:void(0);">
-                                    New
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="javascript:void(0);">
-                                    Popular
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="javascript:void(0);">
-                                    Relevant
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="card-body py-0">
-                    <div id="hiring-source">
-                    </div>
-                    <div class="row row-cols-12 mt-3 border-top">
-                        <div class="col px-0 py-2 border-end">
-                            <div class="text-center">
-                                <div class="mb-2">
-                                    <i class="ri-dashboard-fill p-2 fs-15 bg-primary-transparent rounded-circle lh-1 align-middle">
-                                    </i>
-                                </div>
-                                <div class="text-muted fs-12 mb-1 hrm-jobs-legend jobboards d-inline-block ms-2">
-                                    Job Boards
-                                </div>
-                                <div>
-                                    <span class="fs-16 fw-semibold">
-                                        18235
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col px-0 py-2 border-end">
-                            <div class="text-center">
-                                <div class="mb-2">
-                                    <i class="ri-exchange-funds-line p-2 fs-15 bg-secondary-transparent rounded-circle lh-1 align-middle">
-                                    </i>
-                                </div>
-                                <div class="text-muted fs-12 mb-1 hrm-jobs-legend referrals d-inline-block ms-2">
-                                    Referrals
-                                </div>
-                                <div>
-                                    <span class="fs-16 fw-semibold">
-                                        12743
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col px-0 py-2 border-end">
-                            <div class="text-center">
-                                <div class="mb-2">
-                                    <i class="ri-record-circle-line p-2 fs-15 bg-danger-transparent rounded-circle lh-1 align-middle">
-                                    </i>
-                                </div>
-                                <div class="text-muted fs-12 mb-1 hrm-jobs-legend socialmedia d-inline-block ms-2">
-                                    Media
-                                </div>
-                                <div>
-                                    <span class="fs-16 fw-semibold">
-                                        8369
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col px-0 py-2">
-                            <div class="text-center">
-                                <div class="mb-2">
-                                    <i class="ri-building-2-line p-2 fs-15 bg-warning-transparent rounded-circle lh-1 align-middle">
-                                    </i>
-                                </div>
-                                <div class="text-muted fs-12 mb-1 hrm-jobs-legend campus d-inline-block ms-2">
-                                    Campus
-                                </div>
-                                <div>
-                                    <span class="fs-16 fw-semibold">
-                                        7543
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-xxl-3 col-xl-6">
-            <div class="card custom-card">
-                <div class="card-header pb-2 justify-content-between">
-                    <div class="card-title">
-                        Upcoming Interviews
-                    </div>
-                    <a href="javascript:void(0);" class="fs-12 text-muted fw-medium d-inline-flex align-items-center">
-                        View All
-                        <i class="ti ti-arrow-narrow-right ms-1">
-                        </i>
-                    </a>
-                </div>
-                <div class="card-body p-0">
-                    <ul class="list-group list-group-flush my-1">
-                        <li class="list-group-item d-flex gap-2 align-items-center flex-wrap">
-                            <span class="avatar avatar-rounded flex-shrink-0 avatar-md p-1 bg-primary-transparent">
-                                <img src="{{ asset('admin_assets/assets/images/faces/2.jpg') }}" alt="">
-                            </span>
-                            <div class="d-flex justifycontent-between align-items-center flex-grow-1">
-                                <div class="flex-grow-1">
-                                    <strong>
-                                        John Doe
-                                    </strong>
-                                    <br>
-                                    <small class="text-muted fs-13">
-                                        Position: Software Engineer
-                                    </small>
-                                </div>
-                                <div>
-                                    <div class="fw-medium fs-12 ms-auto">
-                                        <i class="ri-calendar-check-line text-secondary fs-14 me-1 mb-1">
-                                        </i>
-                                        30 Oct,2024
-                                    </div>
-                                    <span class="badge bg-primary-transparent fs-11 fw-medium float-end">
-                                        10:30 PM
-                                    </span>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="list-group-item d-flex gap-2 align-items-center flex-wrap">
-                            <span class="avatar avatar-rounded flex-shrink-0 avatar-md p-1 bg-secondary-transparent">
-                                <img src="{{ asset('admin_assets/assets/images/faces/12.jpg') }}" alt="">
-                            </span>
-                            <div class="d-flex justifycontent-between align-items-center flex-grow-1">
-                                <div class="flex-grow-1">
-                                    <strong>
-                                        Jane Smith
-                                    </strong>
-                                    <br>
-                                    <small class="text-muted fs-13">
-                                        Position: Marketing Manager
-                                    </small>
-                                </div>
-                                <div>
-                                    <div class="fw-medium fs-12 ms-auto">
-                                        <i class="ri-calendar-check-line text-secondary fs-14 me-1 mb-1">
-                                        </i>
-                                        02 Nov,2024
-                                    </div>
-                                    <span class="badge bg-secondary-transparent fs-11 fw-medium float-end">
-                                        1:42 PM
-                                    </span>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="list-group-item d-flex gap-2 align-items-center flex-wrap">
-                            <span class="avatar avatar-rounded flex-shrink-0 avatar-md p-1 bg-danger-transparent">
-                                <img src="{{ asset('admin_assets/assets/images/faces/3.jpg') }}" alt="">
-                            </span>
-                            <div class="d-flex justifycontent-between align-items-center flex-grow-1">
-                                <div class="flex-grow-1">
-                                    <strong>
-                                        Michael Johnson
-                                    </strong>
-                                    <br>
-                                    <small class="text-muted fs-13">
-                                        Position: UX Designer
-                                    </small>
-                                </div>
-                                <div>
-                                    <div class="fw-medium fs-12 ms-auto">
-                                        <i class="ri-calendar-check-line text-secondary fs-14 me-1 mb-1">
-                                        </i>
-                                        08 Nov,2024
-                                    </div>
-                                    <span class="badge bg-danger-transparent fs-11 fw-medium float-end">
-                                        9:32 AM
-                                    </span>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="list-group-item d-flex gap-2 align-items-center flex-wrap">
-                            <span class="avatar avatar-rounded flex-shrink-0 avatar-md p-1 bg-warning-transparent">
-                                <img src="{{ asset('admin_assets/assets/images/faces/13.jpg') }}" alt="">
-                            </span>
-                            <div class="d-flex justifycontent-between align-items-center flex-grow-1">
-                                <div class="flex-grow-1">
-                                    <strong>
-                                        Emily Brown
-                                    </strong>
-                                    <br>
-                                    <small class="text-muted fs-13">
-                                        Position: Data Analyst
-                                    </small>
-                                </div>
-                                <div>
-                                    <div class="fw-medium fs-12 ms-auto">
-                                        <i class="ri-calendar-check-line text-secondary fs-14 me-1 mb-1">
-                                        </i>
-                                        10 Nov,2024
-                                    </div>
-                                    <span class="badge bg-warning-transparent fs-11 fw-medium float-end">
-                                        10:23 PM
-                                    </span>
-                                </div>
-                            </div>
-                        </li>
-                        <li class="list-group-item d-flex gap-2 align-items-center flex-wrap">
-                            <span class="avatar avatar-rounded flex-shrink-0 avatar-md p-1 bg-info-transparent">
-                                <img src="{{ asset('admin_assets/assets/images/faces/1.jpg') }}" alt="">
-                            </span>
-                            <div class="d-flex justifycontent-between align-items-center flex-grow-1">
-                                <div class="flex-grow-1">
-                                    <strong>
-                                        David Lee
-                                    </strong>
-                                    <br>
-                                    <small class="text-muted fs-13">
-                                        Position: Sales Associate
-                                    </small>
-                                </div>
-                                <div>
-                                    <div class="fw-medium fs-12 ms-auto">
-                                        <i class="ri-calendar-check-line text-secondary fs-14 me-1 mb-1">
-                                        </i>
-                                        11 Nov,2024
-                                    </div>
-                                    <span class="badge bg-info-transparent fs-11 fw-medium float-end">
-                                        02:13 PM
-                                    </span>
-                                </div>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div class="col-xxl-3 col-xl-6">
-            <div class="card custom-card">
-                <div class="card-header justify-content-between">
-                    <div class="card-title">
-                        LEAVE REQUESTS
-                    </div>
-                    <a href="javascript:void(0);" class="fs-12 text-muted">
-                        View All
-                        <i class="ti ti-arrow-narrow-right ms-1">
-                        </i>
-                    </a>
-                </div>
-                <div class="card-body pt-0">
-                    <ul class="list-unstyled hrm-leave-requests-list">
-                        <li>
-                            <a href="javascript:void(0);" class="stretched-link">
-                            </a>
-                            <div class="d-flex align-items-center flex-wrap gap-3">
-                                <span class="avatar avatar-md p-1 border border-primary border-opacity-25">
-                                    <img src="{{ asset('admin_assets/assets/images/faces/16.jpg') }}" alt="">
-                                </span>
-                                <div class="flex-grow-1">
-                                    <span class="fw-medium fs-14">
-                                        Sarah Taylor
-                                    </span>
-                                    <span class="d-block text-muted fs-13">
-                                        Bereavement Leave
-                                    </span>
-                                </div>
-                                <div class="btn-list">
-                                    <button class="btn btn-sm btn-primary-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Accept" data-bs-original-title="Accept">
-                                        <i class="ri-check-line">
-                                        </i>
-                                    </button>
-                                    <button class="btn btn-sm btn-danger-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Reject" data-bs-original-title="Reject">
-                                        <i class="ri-close-fill">
-                                        </i>
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                        <li>
-                            <a href="javascript:void(0);" class="stretched-link">
-                            </a>
-                            <div class="d-flex align-items-center flex-wrap gap-3">
-                                <span class="avatar avatar-md p-1 border border-secondary border-opacity-25">
-                                    <img src="{{ asset('admin_assets/assets/images/faces/1.jpg') }}" alt="">
-                                </span>
-                                <div class="flex-grow-1">
-                                    <span class="fw-medium fs-14">
-                                        John Doe
-                                    </span>
-                                    <span class="d-block text-muted fs-13">
-                                        Compassionate Leave
-                                    </span>
-                                </div>
-                                <div class="btn-list">
-                                    <button class="btn btn-sm btn-primary-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Accept" data-bs-original-title="Accept">
-                                        <i class="ri-check-line">
-                                        </i>
-                                    </button>
-                                    <button class="btn btn-sm btn-danger-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Reject" data-bs-original-title="Reject">
-                                        <i class="ri-close-fill">
-                                        </i>
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                        <li>
-                            <a href="javascript:void(0);" class="stretched-link">
-                            </a>
-                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-                                <span class="avatar avatar-md p-1 border border-danger border-opacity-25">
-                                    <img src="{{ asset('admin_assets/assets/images/faces/3.jpg') }}" alt="">
-                                </span>
-                                <div class="flex-grow-1">
-                                    <span class="fw-medium fs-14">
-                                        Jane Smith
-                                    </span>
-                                    <span class="d-block text-muted fs-13">
-                                        Study/Training Leave
-                                    </span>
-                                </div>
-                                <div class="btn-list">
-                                    <button class="btn btn-sm btn-primary-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Accept" data-bs-original-title="Accept">
-                                        <i class="ri-check-line">
-                                        </i>
-                                    </button>
-                                    <button class="btn btn-sm btn-danger-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Reject" data-bs-original-title="Reject">
-                                        <i class="ri-close-fill">
-                                        </i>
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                        <li>
-                            <a href="javascript:void(0);" class="stretched-link">
-                            </a>
-                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-                                <span class="avatar avatar-md p-1 border border-warning border-opacity-25">
-                                    <img src="{{ asset('admin_assets/assets/images/faces/4.jpg') }}" alt="">
-                                </span>
-                                <div class="flex-grow-1">
-                                    <span class="fw-medium fs-14">
-                                        Robert White
-                                    </span>
-                                    <span class="d-block text-muted fs-13">
-                                        Jury Duty Leave
-                                    </span>
-                                </div>
-                                <div class="btn-list">
-                                    <button class="btn btn-sm btn-primary-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Accept" data-bs-original-title="Accept">
-                                        <i class="ri-check-line">
-                                        </i>
-                                    </button>
-                                    <button class="btn btn-sm btn-danger-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Reject" data-bs-original-title="Reject">
-                                        <i class="ri-close-fill">
-                                        </i>
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                        <li>
-                            <a href="javascript:void(0);" class="stretched-link">
-                            </a>
-                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-                                <span class="avatar avatar-md p-1 border border-info border-opacity-25">
-                                    <img src="{{ asset('admin_assets/assets/images/faces/5.jpg') }}" alt="">
-                                </span>
-                                <div class="flex-grow-1">
-                                    <span class="fw-medium fs-14">
-                                        Emily Clark
-                                    </span>
-                                    <span class="d-block text-muted fs-13">
-                                        Casual Leave
-                                    </span>
-                                </div>
-                                <div class="btn-list">
-                                    <button class="btn btn-sm btn-primary-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Accept" data-bs-original-title="Accept">
-                                        <i class="ri-check-line">
-                                        </i>
-                                    </button>
-                                    <button class="btn btn-sm btn-danger-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Reject" data-bs-original-title="Reject">
-                                        <i class="ri-close-fill">
-                                        </i>
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                        <li>
-                            <a href="javascript:void(0);" class="stretched-link">
-                            </a>
-                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-                                <span class="avatar avatar-md p-1 border border-pink border-opacity-25">
-                                    <img src="{{ asset('admin_assets/assets/images/faces/5.jpg') }}" alt="">
-                                </span>
-                                <div class="flex-grow-1">
-                                    <span class="fw-medium fs-14">
-                                        Alex Johnson
-                                    </span>
-                                    <span class="d-block text-muted fs-13">
-                                        Emergency Leave
-                                    </span>
-                                </div>
-                                <div class="btn-list">
-                                    <button class="btn btn-sm btn-primary-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Accept" data-bs-original-title="Accept">
-                                        <i class="ri-check-line">
-                                        </i>
-                                    </button>
-                                    <button class="btn btn-sm btn-danger-light btn-icon btn-wave waves-effect waves-light" data-bs-toggle="tooltip" data-bs-custom-class="tooltip-dark" aria-label="Reject" data-bs-original-title="Reject">
-                                        <i class="ri-close-fill">
-                                        </i>
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div class="col-xxl-3 col-xl-6">
-            <div class="card custom-card">
-                <div class="card-header justify-content-between">
-                    <div class="card-title">
-                        Meetings Schedule
-                    </div>
-                    <button class="btn btn-sm btn-wave btn-primary-light waves-effect waves-light">
-                        View All
-                    </button>
-                </div>
-                <div class="card-body pt-0">
-                    <ul class="list-unstyled mb-0 schedule-list">
-                        <li>
-                            <div class="d-flex align-items-center">
-                                <div class="lh-1">
-                                    <span class="avatar avatar-md bg-danger-transparent">
-                                        <i class="ri-vidicon-line fs-18">
-                                        </i>
-                                    </span>
-                                </div>
-                                <div class="flex-fill ms-3">
-                                    <p class="fw-semibold mb-0">
-                                        Lead Meeting
-                                    </p>
-                                    <p class="fs-13 text-muted mb-0">
-                                        03 Feb(9.00am-10.00am)
-                                    </p>
-                                </div>
-                                <div>
-                                    <button type="button" class="btn btn-primary btn-sm">
-                                        Join Now
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                        <li>
-                            <div class="d-flex align-items-center">
-                                <div class="lh-1">
-                                    <span class="avatar avatar-md bg-secondary-transparent">
-                                        <i class="ri-phone-line fs-18">
-                                        </i>
-                                    </span>
-                                </div>
-                                <div class="flex-fill ms-3">
-                                    <p class="fw-semibold mb-0">
-                                        Project Meeting
-                                    </p>
-                                    <p class="fs-13 text-muted mb-0">
-                                        04 Feb(9.00am-10.00am)
-                                    </p>
-                                </div>
-                                <div>
-                                    <button type="button" class="btn btn-light btn-sm">
-                                        Join Now
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                        <li>
-                            <div class="d-flex align-items-center">
-                                <div class="lh-1">
-                                    <span class="avatar avatar-md bg-danger-transparent">
-                                        <i class="ri-vidicon-line fs-18">
-                                        </i>
-                                    </span>
-                                </div>
-                                <div class="flex-fill ms-3">
-                                    <p class="fw-semibold mb-0">
-                                        Team Meeting
-                                    </p>
-                                    <p class="fs-13 text-muted mb-0">
-                                        05 Feb(9.00am-10.00am)
-                                    </p>
-                                </div>
-                                <div>
-                                    <button type="button" class="btn btn-light btn-sm">
-                                        Join Now
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                        <li>
-                            <div class="d-flex align-items-center">
-                                <div class="lh-1">
-                                    <span class="avatar avatar-md bg-secondary-transparent">
-                                        <i class="ri-phone-line fs-18">
-                                        </i>
-                                    </span>
-                                </div>
-                                <div class="flex-fill ms-3">
-                                    <p class="fw-semibold mb-0">
-                                        Client Meeting
-                                    </p>
-                                    <p class="fs-13 text-muted mb-0">
-                                        06 Feb(9.00am-10.00am)
-                                    </p>
-                                </div>
-                                <div>
-                                    <button type="button" class="btn btn-light btn-sm">
-                                        Join Now
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                        <li>
-                            <div class="d-flex align-items-center">
-                                <div class="lh-1">
-                                    <span class="avatar avatar-md bg-secondary-transparent">
-                                        <i class="ri-phone-line fs-18">
-                                        </i>
-                                    </span>
-                                </div>
-                                <div class="flex-fill ms-3">
-                                    <p class="fw-semibold mb-0">
-                                        Client Meeting
-                                    </p>
-                                    <p class="fs-13 text-muted mb-0">
-                                        06 Feb(9.00am-10.00am)
-                                    </p>
-                                </div>
-                                <div>
-                                    <button type="button" class="btn btn-light btn-sm">
-                                        Join Now
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                        <li>
-                            <div class="d-flex align-items-center">
-                                <div class="lh-1">
-                                    <span class="avatar avatar-md bg-secondary-transparent">
-                                        <i class="ri-phone-line fs-18">
-                                        </i>
-                                    </span>
-                                </div>
-                                <div class="flex-fill ms-3">
-                                    <p class="fw-semibold mb-0">
-                                        Project Meeting
-                                    </p>
-                                    <p class="fs-13 text-muted mb-0">
-                                        04 Feb(9.00am-10.00am)
-                                    </p>
-                                </div>
-                                <div>
-                                    <button type="button" class="btn btn-light btn-sm">
-                                        Join Now
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- End:: row-2 -->
     <!-- Start:: row-3 -->
     <div class="row">
         <div class="col-xl-12">
             <div class="card custom-card">
                 <div class="card-header justify-content-between">
                     <div class="card-title">
-                        Employees List
+                        Security Employees
                     </div>
                     <div class="d-flex flex-wrap gap-2">
                         <div>
-                            <input class="form-control form-control-sm" type="text" placeholder="Search Here" aria-label=" example">
+                            <input id="dashboard-employee-search" class="form-control form-control-sm" type="text" placeholder="Search employees..." aria-label="Search employees">
                         </div>
-                        <div class="dropdown">
-                            <a href="javascript:void(0);" class="btn btn-sm btn-primary" data-bs-toggle="dropdown" aria-expanded="false">
-                                Sort By
-                                <i class="ri-arrow-down-s-line align-middle ms-1">
-                                </i>
+                        @can('View Security Employees')
+                            <a href="{{ route('admin.security-employees.index') }}" class="btn btn-sm btn-primary btn-wave">
+                                View All
+                                <i class="ri-arrow-right-line align-middle ms-1"></i>
                             </a>
-                            <ul class="dropdown-menu" role="menu">
-                                <li>
-                                    <a class="dropdown-item" href="javascript:void(0);">
-                                        New
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="javascript:void(0);">
-                                        Popular
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="javascript:void(0);">
-                                        Relevant
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+                        @endcan
                     </div>
                 </div>
                 <div class="card-body p-0">
@@ -1065,358 +450,108 @@
                         <table class="table text-nowrap">
                             <thead>
                                 <tr>
-                                    <th scope="col" class="text-center">
-                                        S.No
-                                    </th>
-                                    <th scope="col">
-                                        Employee Name
-                                    </th>
-                                    <th scope="col">
-                                        Employee Id
-                                    </th>
-                                    <th scope="col">
-                                        Designation
-                                    </th>
-                                    <th scope="col">
-                                        Email
-                                    </th>
-                                    <th scope="col">
-                                        Status
-                                    </th>
-                                    <th scope="col">
-                                        Contact
-                                    </th>
-                                    <th scope="col">
-                                        Salary
-                                    </th>
-                                    <th scope="col">
-                                        Action
-                                    </th>
+                                    <th scope="col" class="text-center">S.No</th>
+                                    <th scope="col">Employee Name</th>
+                                    <th scope="col">Employee ID</th>
+                                    <th scope="col">Work Location</th>
+                                    <th scope="col">Assigned Agent</th>
+                                    <th scope="col">Today's Status</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Contact</th>
+                                    <th scope="col">Daily Salary</th>
+                                    <th scope="col">Action</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="text-center">
-                                        01
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <img src="{{ asset('admin_assets/assets/images/faces/1.jpg') }}" class="avatar avatar-sm" alt="">
-                                            <div class="flex-1 flex-between pos-relative ms-2">
-                                                <div class="">
-                                                    <a href="javascript:void(0);" class="fs-13 fw-medium">
-                                                        Richard Dom
+                            <tbody id="dashboard-employees-tbody">
+                                @forelse($employees ?? [] as $index => $employee)
+                                    @php
+                                        $todayAttendance = $employee->attendances->first();
+                                        $todayStatus = $todayAttendance?->status;
+                                        $todayShift = $todayAttendance?->shiftLabel();
+                                    @endphp
+                                    <tr class="dashboard-employee-row">
+                                        <td class="text-center">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                @if($employee->photo)
+                                                    <img src="{{ Storage::url($employee->photo) }}" class="avatar avatar-sm rounded-circle" alt="{{ $employee->name }}" style="object-fit:cover;">
+                                                @else
+                                                    <span class="avatar avatar-sm bg-primary-transparent text-primary rounded-circle d-inline-flex align-items-center justify-content-center">
+                                                        {{ strtoupper(substr($employee->name, 0, 1)) }}
+                                                    </span>
+                                                @endif
+                                                <div class="flex-1 flex-between pos-relative ms-2">
+                                                    <a href="{{ route('admin.security-employees.show', $employee) }}" class="fs-13 fw-medium">
+                                                        {{ $employee->name }}
                                                     </a>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="text-primary fs-14">
-                                            #Spt00120
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="">
-                                            Team Leader
-                                        </span>
-                                    </td>
-                                    <td>
-                                        richard116@demo.com
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-primary-transparent">
-                                            Active
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="">
-                                            +0987654321
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-medium">
-                                            $15,000
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="g-2">
-                                            <a aria-label="anchor" class="btn  btn-primary-light btn-sm" data-bs-toggle="tooltip" data-bs-original-title="Edit">
-                                                <span class="ri-pencil-line fs-14">
-                                                </span>
-                                            </a>
-                                            <a aria-label="anchor" class="btn btn-danger-light btn-sm ms-2" data-bs-toggle="tooltip" data-bs-original-title="Delete">
-                                                <span class="ri-delete-bin-7-line fs-14">
-                                                </span>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-center">
-                                        02
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <img src="{{ asset('admin_assets/assets/images/faces/2.jpg') }}" class="avatar avatar-sm" alt="">
-                                            <div class="flex-1 flex-between pos-relative ms-2">
-                                                <div class="">
-                                                    <a href="javascript:void(0);" class="fs-13 fw-medium">
-                                                        Kakashra Sri
+                                        </td>
+                                        <td>
+                                            <span class="text-primary fs-14">#EMP{{ str_pad($employee->id, 5, '0', STR_PAD_LEFT) }}</span>
+                                        </td>
+                                        <td>{{ $employee->work_location ?: '—' }}</td>
+                                        <td>{{ $employee->agent?->name ?? '—' }}</td>
+                                        <td>
+                                            @if($todayStatus === 'present')
+                                                <span class="badge bg-success-transparent text-success">Present</span>
+                                                @if($todayShift)
+                                                    <span class="badge bg-info-transparent text-info ms-1">{{ $todayShift }}</span>
+                                                @endif
+                                            @elseif($todayStatus === 'absent')
+                                                <span class="badge bg-danger-transparent text-danger">Absent</span>
+                                            @else
+                                                <span class="badge bg-secondary-transparent text-muted">Not Marked</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if($employee->is_active)
+                                                <span class="badge bg-primary-transparent text-primary">Active</span>
+                                            @else
+                                                <span class="badge bg-secondary-transparent text-secondary">Inactive</span>
+                                            @endif
+                                        </td>
+                                        <td>{{ $employee->mobile ?: '—' }}</td>
+                                        <td>
+                                            <span class="fw-medium">₹{{ number_format($employee->daily_salary, 2) }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="g-2">
+                                                @can('View Security Employees')
+                                                    <a href="{{ route('admin.security-employees.show', $employee) }}" class="btn btn-info-light btn-sm" data-bs-toggle="tooltip" data-bs-original-title="View">
+                                                        <span class="ri-eye-line fs-14"></span>
                                                     </a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="text-primary fs-14">
-                                            #Spt00121
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="">
-                                            Web Developer
-                                        </span>
-                                    </td>
-                                    <td>
-                                        Kakashra987@demo.com
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-secondary-transparent">
-                                            InActive
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="">
-                                            +0986548761
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-medium">
-                                            $20,000
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="g-2">
-                                            <a aria-label="anchor" class="btn  btn-primary-light btn-sm" data-bs-toggle="tooltip" data-bs-original-title="Edit">
-                                                <span class="ri-pencil-line fs-14">
-                                                </span>
-                                            </a>
-                                            <a aria-label="anchor" class="btn btn-danger-light btn-sm ms-2" data-bs-toggle="tooltip" data-bs-original-title="Delete">
-                                                <span class="ri-delete-bin-7-line fs-14">
-                                                </span>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-center">
-                                        03
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <img src="{{ asset('admin_assets/assets/images/faces/3.jpg') }}" class="avatar avatar-sm" alt="">
-                                            <div class="flex-1 flex-between pos-relative ms-2">
-                                                <div class="">
-                                                    <a href="javascript:void(0);" class="fs-13 fw-medium">
-                                                        Nikki Jey
+                                                @endcan
+                                                @can('Edit Security Employees')
+                                                    <a href="{{ route('admin.security-employees.edit', $employee) }}" class="btn btn-primary-light btn-sm ms-2" data-bs-toggle="tooltip" data-bs-original-title="Edit">
+                                                        <span class="ri-pencil-line fs-14"></span>
                                                     </a>
-                                                </div>
+                                                @endcan
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="text-primary fs-14">
-                                            #Spt00122
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="">
-                                            Project Manager
-                                        </span>
-                                    </td>
-                                    <td>
-                                        Nikki654@demo.com
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-primary-transparent">
-                                            Active
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="">
-                                            +0986548787
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-medium">
-                                            $25,000
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="g-2">
-                                            <a aria-label="anchor" class="btn  btn-primary-light btn-sm" data-bs-toggle="tooltip" data-bs-original-title="Edit">
-                                                <span class="ri-pencil-line fs-14">
-                                                </span>
-                                            </a>
-                                            <a aria-label="anchor" class="btn btn-danger-light btn-sm ms-2" data-bs-toggle="tooltip" data-bs-original-title="Delete">
-                                                <span class="ri-delete-bin-7-line fs-14">
-                                                </span>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-center">
-                                        04
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <img src="{{ asset('admin_assets/assets/images/faces/4.jpg') }}" class="avatar avatar-sm" alt="">
-                                            <div class="flex-1 flex-between pos-relative ms-2">
-                                                <div class="">
-                                                    <a href="javascript:void(0);" class="fs-13 fw-medium">
-                                                        Sasukey Ahuhi
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="text-primary fs-14">
-                                            #Spt00123
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="">
-                                            Project Manager
-                                        </span>
-                                    </td>
-                                    <td>
-                                        Sasukey986@demo.com
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-secondary-transparent">
-                                            InActive
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="">
-                                            +0986548788
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-medium">
-                                            $30,000
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="g-2">
-                                            <a aria-label="anchor" class="btn  btn-primary-light btn-sm" data-bs-toggle="tooltip" data-bs-original-title="Edit">
-                                                <span class="ri-pencil-line fs-14">
-                                                </span>
-                                            </a>
-                                            <a aria-label="anchor" class="btn btn-danger-light btn-sm ms-2" data-bs-toggle="tooltip" data-bs-original-title="Delete">
-                                                <span class="ri-delete-bin-7-line fs-14">
-                                                </span>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="text-center">
-                                        05
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <img src="{{ asset('admin_assets/assets/images/faces/5.jpg') }}" class="avatar avatar-sm" alt="">
-                                            <div class="flex-1 flex-between pos-relative ms-2">
-                                                <div class="">
-                                                    <a href="javascript:void(0);" class="fs-13 fw-medium">
-                                                        Xiong Yu
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="text-primary fs-14">
-                                            #Spt00124
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="">
-                                            UI Developer
-                                        </span>
-                                    </td>
-                                    <td>
-                                        Xiongu987@demo.com
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-primary-transparent">
-                                            Active
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="">
-                                            +0986548988
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-medium">
-                                            $35,000
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="g-2">
-                                            <a aria-label="anchor" class="btn  btn-primary-light btn-sm" data-bs-toggle="tooltip" data-bs-original-title="Edit">
-                                                <span class="ri-pencil-line fs-14">
-                                                </span>
-                                            </a>
-                                            <a aria-label="anchor" class="btn btn-danger-light btn-sm ms-2" data-bs-toggle="tooltip" data-bs-original-title="Delete">
-                                                <span class="ri-delete-bin-7-line fs-14">
-                                                </span>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="10" class="text-center text-muted py-4">No security employees found.</td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
                 </div>
                 <div class="card-footer border-top-0">
-                    <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
                         <div>
-                            Showing 5 Entries
-                            <i class="bi bi-arrow-right ms-2 fw-medium">
-                            </i>
+                            Showing <span id="dashboard-employee-visible-count">{{ ($employees ?? collect())->count() }}</span>
+                            of {{ ($employees ?? collect())->count() }} employees
                         </div>
-                        <div class="ms-auto">
-                            <nav aria-label="Page navigation" class="pagination-style-4">
-                                <ul class="pagination mb-0">
-                                    <li class="page-item disabled">
-                                        <a class="page-link" href="javascript:void(0);">
-                                            Prev
-                                        </a>
-                                    </li>
-                                    <li class="page-item active">
-                                        <a class="page-link" href="javascript:void(0);">
-                                            1
-                                        </a>
-                                    </li>
-                                    <li class="page-item">
-                                        <a class="page-link" href="javascript:void(0);">
-                                            2
-                                        </a>
-                                    </li>
-                                    <li class="page-item">
-                                        <a class="page-link text-primary" href="javascript:void(0);">
-                                            next
-                                        </a>
-                                    </li>
-                                </ul>
-                            </nav>
-                        </div>
+                        @can('View Security Employees')
+                            <div class="ms-auto">
+                                <a href="{{ route('admin.security-employees.index') }}" class="btn btn-sm btn-primary-light btn-wave">
+                                    Manage All Employees
+                                </a>
+                            </div>
+                        @endcan
                     </div>
                 </div>
             </div>
@@ -1426,3 +561,35 @@
 </div>
 </div>
 <!-- End::app-content -->
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('dashboard-employee-search');
+        const rows = document.querySelectorAll('.dashboard-employee-row');
+        const visibleCount = document.getElementById('dashboard-employee-visible-count');
+
+        if (!searchInput || !rows.length) {
+            return;
+        }
+
+        searchInput.addEventListener('input', function () {
+            const query = this.value.trim().toLowerCase();
+            let shown = 0;
+
+            rows.forEach(function (row) {
+                const text = row.textContent.toLowerCase();
+                const match = query === '' || text.includes(query);
+                row.style.display = match ? '' : 'none';
+                if (match) {
+                    shown++;
+                }
+            });
+
+            if (visibleCount) {
+                visibleCount.textContent = shown;
+            }
+        });
+    });
+</script>
+@endpush
