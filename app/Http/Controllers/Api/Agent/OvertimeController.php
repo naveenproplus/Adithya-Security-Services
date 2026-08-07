@@ -30,7 +30,7 @@ class OvertimeController extends Controller
     {
         $agent = $request->user();
 
-        if ($employee->agent_id !== $agent->id || ! $employee->is_active) {
+        if (! $employee->belongsToAgent($agent) || ! $employee->is_active) {
             return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
         }
 
@@ -106,7 +106,7 @@ class OvertimeController extends Controller
     {
         $agent = $request->user();
 
-        if ($employee->agent_id !== $agent->id || ! $employee->is_active) {
+        if (! $employee->belongsToAgent($agent) || ! $employee->is_active) {
             return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
         }
 

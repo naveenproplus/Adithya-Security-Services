@@ -82,6 +82,15 @@ class SecurityEmployee extends Model
     }
 
     /**
+     * Whether this employee is currently assigned to the given agent.
+     * Cast IDs to int — MySQL/PDO may return agent_id as string, which breaks strict !== checks.
+     */
+    public function belongsToAgent(Agent $agent): bool
+    {
+        return (int) $this->agent_id === (int) $agent->id;
+    }
+
+    /**
      * Get the effective daily_salary and extra_hour_rate for a specific date.
      */
     public function getEffectiveRate(\Carbon\Carbon $date): ?EmployeeSalaryRate

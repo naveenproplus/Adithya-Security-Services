@@ -174,13 +174,15 @@ class AttendanceController extends Controller
      */
     private function denyIfEmployeeNotAccessible(SecurityEmployee $employee, $agent): ?JsonResponse
     {
-        if ($employee->agent_id !== $agent->id) {
+        if (! $employee->belongsToAgent($agent)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Employee not found. This employee is not assigned to your account.',
                 'errors'  => [
-                    'employee_id' => $employee->id,
-                    'reason'      => 'not_assigned',
+                    'employee_id'             => (int) $employee->id,
+                    'employee_agent_id'       => (int) $employee->agent_id,
+                    'authenticated_agent_id'  => (int) $agent->id,
+                    'reason'                  => 'not_assigned',
                 ],
             ], 404);
         }
@@ -190,7 +192,7 @@ class AttendanceController extends Controller
                 'success' => false,
                 'message' => 'Employee not found. This employee account is inactive.',
                 'errors'  => [
-                    'employee_id' => $employee->id,
+                    'employee_id' => (int) $employee->id,
                     'reason'      => 'inactive',
                 ],
             ], 404);
