@@ -30,8 +30,8 @@ class AttendanceController extends Controller
     {
         $agent = $request->user();
 
-        if ($employee->agent_id !== $agent->id || ! $employee->is_active) {
-            return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
+        if ($denied = $this->denyIfEmployeeNotAccessible($employee, $agent)) {
+            return $denied;
         }
 
         $request->validate([
@@ -108,8 +108,8 @@ class AttendanceController extends Controller
     {
         $agent = $request->user();
 
-        if ($employee->agent_id !== $agent->id || ! $employee->is_active) {
-            return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
+        if ($denied = $this->denyIfEmployeeNotAccessible($employee, $agent)) {
+            return $denied;
         }
 
         $attendance = Attendance::where('employee_id', $employee->id)->where('date', $date)->first();
@@ -167,5 +167,35 @@ class AttendanceController extends Controller
 
             return response()->json(['success' => false, 'message' => 'Failed to update attendance.'], 500);
         }
+    }
+
+    /**
+     * Return a detailed 404 when the employee is not assigned to this agent or is inactive.
+     */
+    private function denyIfEmployeeNotAccessible(SecurityEmployee $employee, $agent): ?JsonResponse
+    {
+        if ($employee->agent_id !== $agent->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Employee not found. This employee is not assigned to your account.',
+                'errors'  => [
+                    'employee_id' => $employee->id,
+                    'reason'      => 'not_assigned',
+                ],
+            ], 404);
+        }
+
+        if (! $employee->is_active) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Employee not found. This employee account is inactive.',
+                'errors'  => [
+                    'employee_id' => $employee->id,
+                    'reason'      => 'inactive',
+                ],
+            ], 404);
+        }
+
+        return null;
     }
 }
