@@ -61,8 +61,19 @@ class TicketController extends Controller
 
     public function show(Request $request, SupportTicket $ticket): JsonResponse
     {
-        if ($ticket->agent_id !== $request->user()->id) {
-            return response()->json(['success' => false, 'message' => 'Ticket not found.'], 404);
+        $agent = $request->user();
+
+        if (! $ticket->belongsToAgent($agent)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ticket not found. This ticket does not belong to your account.',
+                'errors'  => [
+                    'ticket_id'              => (int) $ticket->id,
+                    'ticket_agent_id'        => (int) $ticket->agent_id,
+                    'authenticated_agent_id' => (int) $agent->id,
+                    'reason'                 => 'not_assigned',
+                ],
+            ], 404);
         }
 
         $ticket->load(['messages.agent', 'messages.user']);
@@ -77,8 +88,17 @@ class TicketController extends Controller
     {
         $agent = $request->user();
 
-        if ($ticket->agent_id !== $agent->id) {
-            return response()->json(['success' => false, 'message' => 'Ticket not found.'], 404);
+        if (! $ticket->belongsToAgent($agent)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ticket not found. This ticket does not belong to your account.',
+                'errors'  => [
+                    'ticket_id'              => (int) $ticket->id,
+                    'ticket_agent_id'        => (int) $ticket->agent_id,
+                    'authenticated_agent_id' => (int) $agent->id,
+                    'reason'                 => 'not_assigned',
+                ],
+            ], 404);
         }
 
         if ($ticket->isClosed()) {

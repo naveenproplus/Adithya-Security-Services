@@ -53,4 +53,12 @@ class SupportTicket extends Model
     {
         return $this->status === self::STATUS_CLOSED;
     }
+
+    /**
+     * Cast IDs to int — MySQL/PDO may return agent_id as string, which breaks strict !== checks.
+     */
+    public function belongsToAgent(Agent $agent): bool
+    {
+        return (int) $this->agent_id === (int) $agent->id;
+    }
 }
