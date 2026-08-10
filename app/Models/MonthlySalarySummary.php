@@ -14,7 +14,6 @@ class MonthlySalarySummary extends Model
         'total_working_days',
         'present_days',
         'absent_days',
-        'total_extra_hours',
         'gross_salary',
         'total_advances',
         'total_deductions',
@@ -23,14 +22,13 @@ class MonthlySalarySummary extends Model
     ];
 
     protected $casts = [
-        'period_start'      => 'date',
-        'period_end'        => 'date',
-        'gross_salary'      => 'decimal:2',
-        'total_advances'    => 'decimal:2',
-        'total_deductions'  => 'decimal:2',
-        'net_payable'       => 'decimal:2',
-        'total_extra_hours' => 'decimal:2',
-        'is_finalized'      => 'boolean',
+        'period_start'     => 'date',
+        'period_end'       => 'date',
+        'gross_salary'     => 'decimal:2',
+        'total_advances'   => 'decimal:2',
+        'total_deductions' => 'decimal:2',
+        'net_payable'      => 'decimal:2',
+        'is_finalized'     => 'boolean',
     ];
 
     public function employee()

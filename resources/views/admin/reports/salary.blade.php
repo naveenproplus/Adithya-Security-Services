@@ -25,7 +25,7 @@
                 <thead>
                     <tr>
                         <th>S.No</th><th>Employee</th><th>Agent</th>
-                        <th class="text-center">Present</th><th class="text-center">Absent</th><th class="text-center">Extra Hrs</th>
+                        <th class="text-center">Present</th><th class="text-center">Absent</th>
                         <th class="text-end">Gross</th><th class="text-end">Advances</th><th class="text-end">Deductions</th><th class="text-end">Net Payable</th>
                     </tr>
                 </thead>
@@ -53,7 +53,6 @@ $(function () {
             {data: 'agent_name'},
             {data: 'present_days', className: 'text-center'},
             {data: 'absent_days', className: 'text-center'},
-            {data: 'total_extra_hours', className: 'text-center'},
             {data: 'gross_formatted', className: 'text-end'},
             {data: 'total_advances', className: 'text-end'},
             {data: 'total_deductions', className: 'text-end'},

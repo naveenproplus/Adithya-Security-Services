@@ -27,7 +27,6 @@ class EmployeeSalaryRateSeeder extends Seeder
                 ],
                 [
                     'daily_salary' => $employee->daily_salary,
-                    'extra_hour_rate' => $employee->extra_hour_rate,
                 ]
             );
         }

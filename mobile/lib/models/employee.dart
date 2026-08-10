@@ -4,7 +4,6 @@ class Employee {
   final String? mobile;
   final String workLocation;
   final double dailySalary;
-  final double extraHourRate;
   final String? photoUrl;
 
   const Employee({
@@ -13,7 +12,6 @@ class Employee {
     this.mobile,
     required this.workLocation,
     required this.dailySalary,
-    required this.extraHourRate,
     this.photoUrl,
   });
 
@@ -23,7 +21,6 @@ class Employee {
         mobile: json['mobile'],
         workLocation: json['work_location'],
         dailySalary: (json['daily_salary'] as num).toDouble(),
-        extraHourRate: (json['extra_hour_rate'] as num).toDouble(),
         photoUrl: json['photo_url'],
       );
 }

@@ -14,7 +14,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('employee_id')->constrained('security_employees')->restrictOnDelete();
             $table->decimal('daily_salary', 10, 2);
-            $table->decimal('extra_hour_rate', 10, 2);
             $table->date('effective_from');
             $table->timestamps();
 

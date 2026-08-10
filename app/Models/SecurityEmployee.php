@@ -21,14 +21,12 @@ class SecurityEmployee extends Model
         'id_proof_file',
         'work_location',
         'daily_salary',
-        'extra_hour_rate',
         'is_active',
     ];
 
     protected $casts = [
-        'is_active'        => 'boolean',
-        'daily_salary'     => 'decimal:2',
-        'extra_hour_rate'  => 'decimal:2',
+        'is_active'    => 'boolean',
+        'daily_salary' => 'decimal:2',
     ];
 
     public function agent()
@@ -39,11 +37,6 @@ class SecurityEmployee extends Model
     public function attendances()
     {
         return $this->hasMany(Attendance::class, 'employee_id');
-    }
-
-    public function overtimeEntries()
-    {
-        return $this->hasMany(OvertimeEntry::class, 'employee_id');
     }
 
     public function salaryRates()
@@ -91,7 +84,7 @@ class SecurityEmployee extends Model
     }
 
     /**
-     * Get the effective daily_salary and extra_hour_rate for a specific date.
+     * Get the effective daily_salary for a specific date.
      */
     public function getEffectiveRate(\Carbon\Carbon $date): ?EmployeeSalaryRate
     {

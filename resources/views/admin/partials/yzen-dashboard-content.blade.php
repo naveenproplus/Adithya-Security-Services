@@ -1,4 +1,4 @@
-<div class="my-4 page-header-breadcrumb d-flex align-items-center justify-content-between flex-wrap gap-2">
+﻿<div class="my-4 page-header-breadcrumb d-flex align-items-center justify-content-between flex-wrap gap-2">
 </div>
 @php
     $totalMarked = (int) (($stats['present_today'] ?? 0) + ($stats['absent_today'] ?? 0));
@@ -10,7 +10,6 @@
 
     $employeeBase = max(1, (int) ($stats['security_personnel'] ?? 0));
     $agentBase = max(1, (int) ($stats['agents'] ?? 0));
-    $hoursBase = max(1, (int) ceil((float) ($stats['extra_hours_today'] ?? 0)));
 @endphp
 <div class="container-fluid">
     <!-- Start:: row-1 -->
@@ -28,7 +27,7 @@
                                                 Security Personnel
                                             </span>
                                             <h4 class="fw-semibold my-2 lh-1">
-                                                {{ $stats['security_personnel'] ?? 'â€”' }}
+                                                {{ $stats['security_personnel'] ?? 'Ã¢â‚¬â€' }}
                                             </h4>
                                             <div class="d-flex align-items-center justify-content-between">
                                                 <span class="fs-12 d-block text-muted">
@@ -65,7 +64,7 @@
                                                 Present Today
                                             </span>
                                             <h4 class="fw-semibold my-2 lh-1">
-                                                {{ $stats['present_today'] ?? 'â€”' }}
+                                                {{ $stats['present_today'] ?? 'Ã¢â‚¬â€' }}
                                             </h4>
                                             <div class="d-flex align-items-center justify-content-between">
                                                 <span class="fs-12 d-block text-muted">
@@ -95,7 +94,7 @@
                                                 Active Agents
                                             </span>
                                             <h4 class="fw-semibold my-2 lh-1">
-                                                {{ $stats['agents'] ?? 'â€”' }}
+                                                {{ $stats['agents'] ?? 'Ã¢â‚¬â€' }}
                                             </h4>
                                             <div class="d-flex align-items-center justify-content-between">
                                                 <span class="fs-12 d-block text-muted">
@@ -129,7 +128,7 @@
                                                 Absent Today
                                             </span>
                                             <h4 class="fw-semibold my-2 lh-1">
-                                                {{ $stats['absent_today'] ?? 'â€”' }}
+                                                {{ $stats['absent_today'] ?? 'Ã¢â‚¬â€' }}
                                             </h4>
                                             <div class="d-flex align-items-center justify-content-between">
                                                 <span class="fs-12 d-block text-muted">
@@ -223,16 +222,16 @@
                                 <div class="col-xl-3 col-lg-4 col-md-4 col-sm-4">
                                     <div class="mb-1">
                                         <span class="mt-1 fs-16 fw-semibold">
-                                            {{ number_format($stats['extra_hours_today'] ?? 0, 1) }}h
+                                            {{ $stats['agents'] ?? 0 }}
                                         </span>
                                         <span class="badge bg-warning-transparent text-warning rounded-pill mx-1">
-                                            <i class="ti ti-time-line me-1 fs-12">
+                                            <i class="ti ti-users me-1 fs-12">
                                             </i>
-                                            Today
+                                            Active
                                         </span>
                                     </div>
                                     <div>
-                                        Extra Hours
+                                        Agents
                                     </div>
                                 </div>
                             </div>
@@ -397,12 +396,12 @@
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="lh-1">
                                         <span class="avatar avatar-sm avatar-rounded bg-info-transparent">
-                                            <i class="ti ti-file-off fs-18">
+                                            <i class="ti ti-calendar-check fs-18">
                                             </i>
                                         </span>
                                     </div>
                                     <div class="fw-semibold">
-                                        Overtime Hours
+                                        Present Today
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center justify-content-end gap-2">
@@ -410,12 +409,12 @@
                                         Top {{ $topPresent }}
                                     </span>
                                     <div class="fw-semibold">
-                                        {{ number_format($stats['extra_hours_today'] ?? 0, 1) }}h
+                                        {{ $stats['present_today'] ?? 0 }}
                                     </div>
                                 </div>
                             </div>
-                            <div class="progress progress-xs" role="progressbar" aria-valuenow="{{ min(100, round((($stats['extra_hours_today'] ?? 0) / $hoursBase) * 100)) }}" aria-valuemin="0" aria-valuemax="100">
-                                <div class="progress-bar bg-info progress-bar-striped" style="width: {{ min(100, round((($stats['extra_hours_today'] ?? 0) / $hoursBase) * 100)) }}%">
+                            <div class="progress progress-xs" role="progressbar" aria-valuenow="{{ min(100, round((($stats['present_today'] ?? 0) / $employeeBase) * 100)) }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-info progress-bar-striped" style="width: {{ min(100, round((($stats['present_today'] ?? 0) / $employeeBase) * 100)) }}%">
                                 </div>
                             </div>
                         </li>
@@ -425,18 +424,80 @@
         </div>
     </div>
     <!-- End:: row-1 -->
+
     <!-- Start:: row-3 -->
     <div class="row">
-        <div class="col-xl-12">
+        <div class="col-xxl-5">
             <div class="card custom-card">
                 <div class="card-header justify-content-between">
                     <div class="card-title">
-                        Security Employees
+                        Top 5 Agents
+                    </div>
+                    @can('View Agents')
+                        <a href="{{ route('admin.agents.index') }}" class="btn btn-sm btn-primary btn-wave">
+                            View All
+                            <i class="ri-arrow-right-line align-middle ms-1"></i>
+                        </a>
+                    @endcan
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table text-nowrap mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">#</th>
+                                    <th>Agent</th>
+                                    <th class="text-center">Guards</th>
+                                    <th class="text-center">Present</th>
+                                    <th class="text-center">Absent</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($agentSummary ?? [] as $index => $agent)
+                                    <tr>
+                                        <td class="text-center">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                                        <td>
+                                            <div class="fw-medium">{{ $agent->name }}</div>
+                                            <div class="fs-12 text-muted">{{ $agent->mobile ?: '—' }}</div>
+                                        </td>
+                                        <td class="text-center">{{ $agent->employee_count ?? 0 }}</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-success-transparent text-success">{{ $agent->present_count ?? 0 }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-danger-transparent text-danger">{{ $agent->absent_count ?? 0 }}</span>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">No agents found.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer border-top-0">
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <div>Showing top {{ ($agentSummary ?? collect())->count() }} agents</div>
+                        @can('View Agents')
+                            <div class="ms-auto">
+                                <a href="{{ route('admin.agents.index') }}" class="btn btn-sm btn-primary-light btn-wave">
+                                    Manage All Agents
+                                </a>
+                            </div>
+                        @endcan
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xxl-7">
+            <div class="card custom-card">
+                <div class="card-header justify-content-between">
+                    <div class="card-title">
+                        Top 5 Employees
                     </div>
                     <div class="d-flex flex-wrap gap-2">
-                        <div>
-                            <input id="dashboard-employee-search" class="form-control form-control-sm" type="text" placeholder="Search employees..." aria-label="Search employees">
-                        </div>
                         @can('View Security Employees')
                             <a href="{{ route('admin.security-employees.index') }}" class="btn btn-sm btn-primary btn-wave">
                                 View All
@@ -452,24 +513,20 @@
                                 <tr>
                                     <th scope="col" class="text-center">S.No</th>
                                     <th scope="col">Employee Name</th>
-                                    <th scope="col">Employee ID</th>
                                     <th scope="col">Work Location</th>
                                     <th scope="col">Assigned Agent</th>
                                     <th scope="col">Today's Status</th>
-                                    <th scope="col">Status</th>
-                                    <th scope="col">Contact</th>
-                                    <th scope="col">Daily Salary</th>
                                     <th scope="col">Action</th>
                                 </tr>
                             </thead>
-                            <tbody id="dashboard-employees-tbody">
+                            <tbody>
                                 @forelse($employees ?? [] as $index => $employee)
                                     @php
                                         $todayAttendance = $employee->attendances->first();
                                         $todayStatus = $todayAttendance?->status;
                                         $todayShift = $todayAttendance?->shiftLabel();
                                     @endphp
-                                    <tr class="dashboard-employee-row">
+                                    <tr>
                                         <td class="text-center">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</td>
                                         <td>
                                             <div class="d-flex align-items-center">
@@ -480,15 +537,12 @@
                                                         {{ strtoupper(substr($employee->name, 0, 1)) }}
                                                     </span>
                                                 @endif
-                                                <div class="flex-1 flex-between pos-relative ms-2">
+                                                <div class="ms-2">
                                                     <a href="{{ route('admin.security-employees.show', $employee) }}" class="fs-13 fw-medium">
                                                         {{ $employee->name }}
                                                     </a>
                                                 </div>
                                             </div>
-                                        </td>
-                                        <td>
-                                            <span class="text-primary fs-14">#EMP{{ str_pad($employee->id, 5, '0', STR_PAD_LEFT) }}</span>
                                         </td>
                                         <td>{{ $employee->work_location ?: '—' }}</td>
                                         <td>{{ $employee->agent?->name ?? '—' }}</td>
@@ -505,25 +559,14 @@
                                             @endif
                                         </td>
                                         <td>
-                                            @if($employee->is_active)
-                                                <span class="badge bg-primary-transparent text-primary">Active</span>
-                                            @else
-                                                <span class="badge bg-secondary-transparent text-secondary">Inactive</span>
-                                            @endif
-                                        </td>
-                                        <td>{{ $employee->mobile ?: '—' }}</td>
-                                        <td>
-                                            <span class="fw-medium">₹{{ number_format($employee->daily_salary, 2) }}</span>
-                                        </td>
-                                        <td>
                                             <div class="g-2">
                                                 @can('View Security Employees')
-                                                    <a href="{{ route('admin.security-employees.show', $employee) }}" class="btn btn-info-light btn-sm" data-bs-toggle="tooltip" data-bs-original-title="View">
+                                                    <a href="{{ route('admin.security-employees.show', $employee) }}" class="btn btn-info-light btn-sm" title="View">
                                                         <span class="ri-eye-line fs-14"></span>
                                                     </a>
                                                 @endcan
                                                 @can('Edit Security Employees')
-                                                    <a href="{{ route('admin.security-employees.edit', $employee) }}" class="btn btn-primary-light btn-sm ms-2" data-bs-toggle="tooltip" data-bs-original-title="Edit">
+                                                    <a href="{{ route('admin.security-employees.edit', $employee) }}" class="btn btn-primary-light btn-sm ms-2" title="Edit">
                                                         <span class="ri-pencil-line fs-14"></span>
                                                     </a>
                                                 @endcan
@@ -532,7 +575,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="10" class="text-center text-muted py-4">No security employees found.</td>
+                                        <td colspan="6" class="text-center text-muted py-4">No security employees found.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -541,10 +584,7 @@
                 </div>
                 <div class="card-footer border-top-0">
                     <div class="d-flex align-items-center flex-wrap gap-2">
-                        <div>
-                            Showing <span id="dashboard-employee-visible-count">{{ ($employees ?? collect())->count() }}</span>
-                            of {{ ($employees ?? collect())->count() }} employees
-                        </div>
+                        <div>Showing top {{ ($employees ?? collect())->count() }} employees</div>
                         @can('View Security Employees')
                             <div class="ms-auto">
                                 <a href="{{ route('admin.security-employees.index') }}" class="btn btn-sm btn-primary-light btn-wave">
@@ -561,35 +601,3 @@
 </div>
 </div>
 <!-- End::app-content -->
-
-@push('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const searchInput = document.getElementById('dashboard-employee-search');
-        const rows = document.querySelectorAll('.dashboard-employee-row');
-        const visibleCount = document.getElementById('dashboard-employee-visible-count');
-
-        if (!searchInput || !rows.length) {
-            return;
-        }
-
-        searchInput.addEventListener('input', function () {
-            const query = this.value.trim().toLowerCase();
-            let shown = 0;
-
-            rows.forEach(function (row) {
-                const text = row.textContent.toLowerCase();
-                const match = query === '' || text.includes(query);
-                row.style.display = match ? '' : 'none';
-                if (match) {
-                    shown++;
-                }
-            });
-
-            if (visibleCount) {
-                visibleCount.textContent = shown;
-            }
-        });
-    });
-</script>
-@endpush

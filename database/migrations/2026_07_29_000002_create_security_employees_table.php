@@ -19,7 +19,6 @@ return new class extends Migration
             $table->string('id_proof_file')->nullable();
             $table->string('work_location');
             $table->decimal('daily_salary', 10, 2)->default(0);
-            $table->decimal('extra_hour_rate', 10, 2)->default(0);
             $table->boolean('is_active')->default(true);
             $table->softDeletes();
             $table->timestamps();

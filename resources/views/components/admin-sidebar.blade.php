@@ -146,6 +146,15 @@
                 </li>
                 @endcan
 
+                @can('View App Update')
+                <li class="slide">
+                    <a href="{{ route('admin.app-update.index') }}" class="side-menu__item{{ request()->routeIs('admin.app-update.*') ? ' active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 16V4m0 12l-3.5-3.5M12 16l3.5-3.5M4.5 17v1.5A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V17" color="currentColor"/></svg>
+                        <span class="side-menu__label">App Update</span>
+                    </a>
+                </li>
+                @endcan
+
                 @can('View Backups')
                 <li class="slide">
                     <a href="javascript:void(0);" id="backup-download-trigger" class="side-menu__item">

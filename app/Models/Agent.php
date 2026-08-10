@@ -41,11 +41,6 @@ class Agent extends Authenticatable
         return $this->hasMany(Attendance::class);
     }
 
-    public function overtimeEntries()
-    {
-        return $this->hasMany(OvertimeEntry::class);
-    }
-
     public function assignments()
     {
         return $this->hasMany(EmployeeAgentAssignment::class);

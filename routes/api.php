@@ -1,10 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\Agent\AgentAuthController;
+use App\Http\Controllers\Api\Agent\AppUpdateController as AgentAppUpdateController;
 use App\Http\Controllers\Api\Agent\AttendanceController as AgentAttendanceController;
 use App\Http\Controllers\Api\Agent\DashboardController as AgentDashboardController;
 use App\Http\Controllers\Api\Agent\EmployeeController as AgentEmployeeController;
-use App\Http\Controllers\Api\Agent\OvertimeController as AgentOvertimeController;
 use App\Http\Controllers\Api\Agent\TicketController as AgentTicketController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +13,7 @@ Route::prefix('v1/agent')->group(function () {
 
     // Public (unauthenticated)
     Route::post('/login', [AgentAuthController::class, 'login'])->name('api.agent.login');
+    Route::get('/app-update', [AgentAppUpdateController::class, 'show'])->name('api.agent.app-update');
 
     // Protected by Sanctum token + active-agent middleware
     Route::middleware(['auth:sanctum', 'agent.active'])->group(function () {
@@ -29,10 +30,6 @@ Route::prefix('v1/agent')->group(function () {
         // Attendance
         Route::post('/employees/{employee}/attendance', [AgentAttendanceController::class, 'store'])->name('api.agent.attendance.store');
         Route::put('/employees/{employee}/attendance/{date}', [AgentAttendanceController::class, 'update'])->name('api.agent.attendance.update');
-
-        // Overtime / extra hours
-        Route::post('/employees/{employee}/overtime', [AgentOvertimeController::class, 'store'])->name('api.agent.overtime.store');
-        Route::put('/employees/{employee}/overtime/{date}', [AgentOvertimeController::class, 'update'])->name('api.agent.overtime.update');
 
         // Support tickets
         Route::get('/tickets', [AgentTicketController::class, 'index'])->name('api.agent.tickets.index');

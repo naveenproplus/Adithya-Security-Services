@@ -106,16 +106,8 @@
                            value="{{ old('daily_salary', $item?->daily_salary) }}" required>
                     @error('daily_salary')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     @if($item)
-                        <small class="text-muted">Changes apply from today forward — not retroactive.</small>
+                        <small class="text-muted">Changes apply from today forward — not retroactive. Pay is per shift (both = 2×).</small>
                     @endif
-                </div>
-
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Extra Hour Rate (₹/hr) <span class="text-danger">*</span></label>
-                    <input type="number" name="extra_hour_rate" step="0.01" min="0"
-                           class="form-control @error('extra_hour_rate') is-invalid @enderror"
-                           value="{{ old('extra_hour_rate', $item?->extra_hour_rate) }}" required>
-                    @error('extra_hour_rate')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="col-md-4 mb-3">

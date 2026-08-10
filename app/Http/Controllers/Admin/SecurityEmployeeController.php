@@ -96,7 +96,6 @@ class SecurityEmployeeController extends Controller
             EmployeeSalaryRate::create([
                 'employee_id'    => $employee->id,
                 'daily_salary'   => $data['daily_salary'],
-                'extra_hour_rate'=> $data['extra_hour_rate'],
                 'effective_from' => Carbon::today()->toDateString(),
             ]);
 
@@ -149,9 +148,8 @@ class SecurityEmployeeController extends Controller
                 $data['id_proof_file'] = $request->file('id_proof_file')->store('employees/id-proofs', 'public');
             }
 
-            $salaryChanged = (float)$data['daily_salary'] !== (float)$securityEmployee->daily_salary
-                          || (float)$data['extra_hour_rate'] !== (float)$securityEmployee->extra_hour_rate;
-            $agentChanged  = (int)$data['agent_id'] !== (int)$securityEmployee->agent_id;
+            $salaryChanged = (float) $data['daily_salary'] !== (float) $securityEmployee->daily_salary;
+            $agentChanged  = (int) $data['agent_id'] !== (int) $securityEmployee->agent_id;
 
             $securityEmployee->update($data);
 
@@ -160,7 +158,6 @@ class SecurityEmployeeController extends Controller
                 EmployeeSalaryRate::create([
                     'employee_id'    => $securityEmployee->id,
                     'daily_salary'   => $data['daily_salary'],
-                    'extra_hour_rate'=> $data['extra_hour_rate'],
                     'effective_from' => Carbon::today()->toDateString(),
                 ]);
             }

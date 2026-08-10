@@ -31,8 +31,7 @@
                     <table class="table table-sm table-borderless mb-0">
                         <tr><td class="text-muted">Agent</td><td>{{ $employee->agent?->name ?? '—' }}</td></tr>
                         <tr><td class="text-muted">Mobile</td><td>{{ $employee->mobile ?? '—' }}</td></tr>
-                        <tr><td class="text-muted">Daily Salary</td><td>₹{{ number_format($employee->daily_salary, 2) }}</td></tr>
-                        <tr><td class="text-muted">Extra Hour Rate</td><td>₹{{ number_format($employee->extra_hour_rate, 2) }}/hr</td></tr>
+                        <tr><td class="text-muted">Daily Salary</td><td>₹{{ number_format($employee->daily_salary, 2) }} / shift</td></tr>
                         <tr><td class="text-muted">ID Proof</td>
                             <td>{{ $employee->id_proof_type ?? '—' }}
                                 @if($employee->id_proof_file)
@@ -71,7 +70,7 @@
                             <div class="table-responsive">
                                 <table class="table table-sm table-bordered">
                                     <thead><tr>
-                                        <th>Period</th><th>Present</th><th>Absent</th><th>Extra Hrs</th>
+                                        <th>Period</th><th>Present</th><th>Absent</th>
                                         <th>Gross</th><th>Advances</th><th>Deductions</th><th>Net Payable</th>
                                         <th>Status</th>
                                     </tr></thead>
@@ -81,7 +80,6 @@
                                                 <td>{{ $summary->period_start->format('d M') }} – {{ $summary->period_end->format('d M Y') }}</td>
                                                 <td class="text-center">{{ $summary->present_days }}</td>
                                                 <td class="text-center">{{ $summary->absent_days }}</td>
-                                                <td class="text-center">{{ $summary->total_extra_hours }}</td>
                                                 <td>₹{{ number_format($summary->gross_salary, 2) }}</td>
                                                 <td>₹{{ number_format($summary->total_advances, 2) }}</td>
                                                 <td>₹{{ number_format($summary->total_deductions, 2) }}</td>

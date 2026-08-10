@@ -17,7 +17,6 @@ class SecurityEmployeeFactory extends Factory
             'mobile'          => fake()->optional()->numerify('9#########'),
             'work_location'   => fake()->company() . ', ' . fake()->city(),
             'daily_salary'    => fake()->randomFloat(2, 300, 800),
-            'extra_hour_rate' => fake()->randomFloat(2, 50, 150),
             'is_active'       => true,
         ];
     }

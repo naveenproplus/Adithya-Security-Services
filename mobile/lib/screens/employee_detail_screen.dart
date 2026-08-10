@@ -3,7 +3,6 @@ import 'package:intl/intl.dart';
 import '../models/employee.dart';
 import '../services/api_service.dart';
 import 'attendance_screen.dart';
-import 'overtime_screen.dart';
 
 class EmployeeDetailScreen extends StatefulWidget {
   final Employee employee;
@@ -51,7 +50,6 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
       ),
       body: Column(
         children: [
-          // Info card
           Container(
             color: const Color(0xFF1a73e8).withOpacity(0.05),
             padding: const EdgeInsets.all(20),
@@ -76,7 +74,7 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                         Expanded(child: Text(e.workLocation, style: const TextStyle(color: Colors.grey))),
                       ]),
                       const SizedBox(height: 4),
-                      Text('₹${e.dailySalary.toStringAsFixed(2)}/day  •  ₹${e.extraHourRate.toStringAsFixed(2)}/hr extra',
+                      Text('₹${e.dailySalary.toStringAsFixed(2)} / shift',
                           style: const TextStyle(fontSize: 13, color: Colors.green)),
                     ],
                   ),
@@ -84,44 +82,23 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
               ],
             ),
           ),
-
-          // Action buttons
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.calendar_today),
-                    label: const Text('Mark Attendance'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1a73e8),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    onPressed: () => Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => AttendanceScreen(employee: e))).then((_) => _loadHistory()),
-                  ),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.calendar_today),
+                label: const Text('Mark Attendance'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1a73e8),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.timer),
-                    label: const Text('Log Overtime'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    onPressed: () => Navigator.push(context, MaterialPageRoute(
-                        builder: (_) => OvertimeScreen(employee: e))).then((_) => _loadHistory()),
-                  ),
-                ),
-              ],
+                onPressed: () => Navigator.push(context, MaterialPageRoute(
+                    builder: (_) => AttendanceScreen(employee: e))).then((_) => _loadHistory()),
+              ),
             ),
           ),
-
-          // Attendance History
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(children: [
@@ -136,27 +113,24 @@ class _EmployeeDetailScreenState extends State<EmployeeDetailScreen> {
                 ? const Center(child: Text('No attendance history.', style: TextStyle(color: Colors.grey)))
                 : ListView.builder(
                     itemCount: _attendance.length,
-                    itemBuilder: (_, i) {
+                    itemBuilder: (context, i) {
                       final a = _attendance[i];
-                      final isPresent = a['status'] == 'present';
+                      final status = a['status'] as String? ?? '';
+                      final shift = a['shift'] as String?;
+                      final isPresent = status == 'present';
                       return ListTile(
-                        dense: true,
                         leading: Icon(
                           isPresent ? Icons.check_circle : Icons.cancel,
                           color: isPresent ? Colors.green : Colors.red,
                         ),
-                        title: Text(a['date']),
-                        trailing: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: (isPresent ? Colors.green : Colors.red).withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            isPresent ? 'Present' : 'Absent',
-                            style: TextStyle(color: isPresent ? Colors.green : Colors.red, fontWeight: FontWeight.w600),
-                          ),
-                        ),
+                        title: Text(a['date']?.toString() ?? ''),
+                        subtitle: Text([
+                          status,
+                          if (shift != null && shift.isNotEmpty) shift,
+                        ].join(' · ')),
+                        trailing: a['date'] == _todayFormatted()
+                            ? const Chip(label: Text('Today'), visualDensity: VisualDensity.compact)
+                            : null,
                       );
                     },
                   ),

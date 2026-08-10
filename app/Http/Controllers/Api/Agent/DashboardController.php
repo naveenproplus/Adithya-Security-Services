@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\Agent;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
-use App\Models\OvertimeEntry;
 use App\Models\SecurityEmployee;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -39,10 +38,6 @@ class DashboardController extends Controller
 
         $markedToday = $presentToday + $absentToday;
         $notMarkedToday = max(0, $totalEmployees - $markedToday);
-
-        $extraHoursToday = (float) OvertimeEntry::whereIn('employee_id', $employeeIds)
-            ->where('date', $today)
-            ->sum('hours');
 
         $locationSummary = SecurityEmployee::query()
             ->where('security_employees.agent_id', $agent->id)
@@ -100,7 +95,6 @@ class DashboardController extends Controller
                     'present_today'     => $presentToday,
                     'absent_today'      => $absentToday,
                     'not_marked_today'  => $notMarkedToday,
-                    'extra_hours_today' => $extraHoursToday,
                     'attendance_coverage_percent' => $totalEmployees > 0
                         ? round(($markedToday / $totalEmployees) * 100, 1)
                         : 0,

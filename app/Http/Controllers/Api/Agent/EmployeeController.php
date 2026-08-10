@@ -22,7 +22,6 @@ class EmployeeController extends Controller
             ->where('is_active', true)
             ->with([
                 'attendances' => fn ($q) => $q->whereDate('date', $today),
-                'overtimeEntries' => fn ($q) => $q->whereDate('date', $today),
             ])
             ->orderBy('name')
             ->get()
@@ -42,7 +41,7 @@ class EmployeeController extends Controller
             return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
         }
 
-        $employee->load(['salaryRates', 'attendances' => fn($q) => $q->orderByDesc('date')->limit(30)]);
+        $employee->load(['salaryRates', 'attendances' => fn ($q) => $q->orderByDesc('date')->limit(30)]);
 
         return response()->json([
             'success' => true,
@@ -52,25 +51,18 @@ class EmployeeController extends Controller
 
     private function formatEmployee(SecurityEmployee $e, bool $detailed = false): array
     {
-        $overtimeByDate = $e->relationLoaded('overtimeEntries')
-            ? $e->overtimeEntries
-                ->mapWithKeys(fn ($o) => [$o->date->toDateString() => (float) $o->hours])
-            : collect();
-
         $data = [
-            'id'              => $e->id,
-            'name'            => $e->name,
-            'mobile'          => $e->mobile,
-            'work_location'   => $e->work_location,
-            'daily_salary'    => (float) $e->daily_salary,
-            'extra_hour_rate' => (float) $e->extra_hour_rate,
-            'photo_url'       => $e->photo ? Storage::url($e->photo) : null,
-            'attendance'      => $e->relationLoaded('attendances')
+            'id'            => $e->id,
+            'name'          => $e->name,
+            'mobile'        => $e->mobile,
+            'work_location' => $e->work_location,
+            'daily_salary'  => (float) $e->daily_salary,
+            'photo_url'     => $e->photo ? Storage::url($e->photo) : null,
+            'attendance'    => $e->relationLoaded('attendances')
                 ? $e->attendances->map(fn ($a) => [
-                    'date'        => $a->date->toDateString(),
-                    'status'      => $a->status,
-                    'shift'       => $a->shift,
-                    'extra_hours' => (float) ($overtimeByDate[$a->date->toDateString()] ?? 0),
+                    'date'   => $a->date->toDateString(),
+                    'status' => $a->status,
+                    'shift'  => $a->shift,
                 ])->values()->all()
                 : [],
         ];

@@ -37,14 +37,12 @@ Authorization: Bearer {token}
 | 3 | `GET` | `/dashboard` | Yes | Agent dashboard stats for today |
 | 4 | `GET` | `/employees` | Yes | List assigned active employees |
 | 5 | `GET` | `/employees/{id}` | Yes | Employee detail + last 30 days attendance |
-| 6 | `POST` | `/employees/{id}/attendance` | Yes | Mark Present/Absent |
+| 6 | `POST` | `/employees/{id}/attendance` | Yes | Mark Present/Absent (with shift) |
 | 7 | `PUT` | `/employees/{id}/attendance/{date}` | Yes | Update attendance for a date |
-| 8 | `POST` | `/employees/{id}/overtime` | Yes | Log extra hours |
-| 9 | `PUT` | `/employees/{id}/overtime/{date}` | Yes | Update extra hours |
-| 10 | `GET` | `/tickets` | Yes | List own support tickets |
-| 11 | `POST` | `/tickets` | Yes | Create a support ticket |
-| 12 | `GET` | `/tickets/{id}` | Yes | Ticket detail + message thread |
-| 13 | `POST` | `/tickets/{id}/messages` | Yes | Reply on an open ticket |
+| 8 | `GET` | `/tickets` | Yes | List own support tickets |
+| 9 | `POST` | `/tickets` | Yes | Create a support ticket |
+| 10 | `GET` | `/tickets/{id}` | Yes | Ticket detail + message thread |
+| 11 | `POST` | `/tickets/{id}/messages` | Yes | Reply on an open ticket |
 
 ---
 
@@ -142,7 +140,6 @@ Returns today's operational snapshot for the authenticated agent (scoped to thei
       "present_today": 7,
       "absent_today": 1,
       "not_marked_today": 2,
-      "extra_hours_today": 4.5,
       "attendance_coverage_percent": 80.0
     },
     "location_summary": [
@@ -183,7 +180,6 @@ Returns today's operational snapshot for the authenticated agent (scoped to thei
 | `stats.present_today` | integer | Marked Present today |
 | `stats.absent_today` | integer | Marked Absent today |
 | `stats.not_marked_today` | integer | Not yet marked today |
-| `stats.extra_hours_today` | float | Total overtime hours logged today |
 | `stats.attendance_coverage_percent` | float | `(present + absent) / total * 100` |
 | `location_summary` | array | Attendance breakdown by work location |
 | `employees_today` | array | All assigned employees with today's status |
@@ -217,10 +213,9 @@ Returns only **active** employees assigned to the authenticated agent.
       "mobile": "9000000001",
       "work_location": "Gate A - Tech Park",
       "daily_salary": 500.0,
-      "extra_hour_rate": 75.0,
       "photo_url": "/storage/employees/photos/xxx.jpg",
       "attendance": [
-        { "date": "2026-08-04", "status": "present", "shift": "day", "extra_hours": 2.5 }
+        { "date": "2026-08-04", "status": "present", "shift": "day" }
       ]
     }
   ]
@@ -233,14 +228,12 @@ Returns only **active** employees assigned to the authenticated agent.
 | `name` | string | Full name |
 | `mobile` | string | Contact number |
 | `work_location` | string | Deployment site |
-| `daily_salary` | float | Daily rate in INR |
-| `extra_hour_rate` | float | Overtime rate per hour in INR |
+| `daily_salary` | float | Pay **per shift** in INR (`both` = 2×) |
 | `photo_url` | string \| null | Relative path; prefix with server base URL |
 | `attendance` | array | Today's attendance only (empty if not marked) |
 | `attendance[].date` | string | `Y-m-d` format |
 | `attendance[].status` | string | `present` or `absent` |
 | `attendance[].shift` | string \| null | `day`, `night`, or `both` when present; `null` when absent |
-| `attendance[].extra_hours` | float | Overtime hours logged for that date |
 
 ---
 
@@ -259,12 +252,11 @@ Returns only **active** employees assigned to the authenticated agent.
     "mobile": "9000000001",
     "work_location": "Gate A - Tech Park",
     "daily_salary": 500.0,
-    "extra_hour_rate": 75.0,
     "photo_url": "/storage/employees/photos/xxx.jpg",
     "address": "Bangalore",
     "attendance": [
-      { "date": "2026-07-29", "status": "present", "shift": "day", "extra_hours": 2.5 },
-      { "date": "2026-07-28", "status": "absent", "shift": null, "extra_hours": 0 }
+      { "date": "2026-07-29", "status": "present", "shift": "day" },
+      { "date": "2026-07-28", "status": "absent", "shift": null }
     ]
   }
 }
@@ -276,7 +268,6 @@ Returns only **active** employees assigned to the authenticated agent.
 | `attendance[].date` | string | `Y-m-d` format |
 | `attendance[].status` | string | `present` or `absent` |
 | `attendance[].shift` | string \| null | `day`, `night`, or `both` when present; `null` when absent |
-| `attendance[].extra_hours` | float | Overtime hours logged for that date |
 
 ### Error Response `404`
 
@@ -390,95 +381,7 @@ Creates or updates attendance for the given date (upsert).
 
 ---
 
-## 8. Log Overtime (Extra Hours)
-
-**`POST /api/v1/agent/employees/{id}/overtime`**
-
-Creates or updates overtime for the given date (upsert). **Requires employee to be marked Present on that date.**
-
-### Request Body
-
-```json
-{
-  "date": "2026-07-29",
-  "hours": 2.5
-}
-```
-
-| Field | Type | Required | Rules |
-|-------|------|----------|-------|
-| `date` | string | Yes | Format: `Y-m-d` |
-| `hours` | number | Yes | Min `0.25`, max `24` |
-
-### Success Response `200`
-
-```json
-{
-  "success": true,
-  "message": "Overtime logged successfully.",
-  "data": {
-    "date": "2026-07-29",
-    "hours": 2.5
-  }
-}
-```
-
-### Error Responses
-
-| Status | Message / Condition |
-|--------|-------------------|
-| `404` | Employee not found |
-| `422` | Cannot log overtime for a future date |
-| `422` | Overtime can only be logged for today and up to {N} past day(s) |
-| `422` | Overtime can only be logged on days the employee is marked Present |
-| `422` | The salary period for this date is already finalized |
-| `500` | Failed to log overtime |
-
----
-
-## 9. Update Overtime
-
-**`PUT /api/v1/agent/employees/{id}/overtime/{date}`**
-
-### Path Parameters
-
-| Parameter | Format | Example |
-|-----------|--------|---------|
-| `id` | integer | `12` |
-| `date` | `Y-m-d` | `2026-07-29` |
-
-### Request Body
-
-```json
-{
-  "hours": 3.0
-}
-```
-
-### Success Response `200`
-
-```json
-{
-  "success": true,
-  "message": "Overtime updated.",
-  "data": {
-    "date": "2026-07-29",
-    "hours": 3.0
-  }
-}
-```
-
-### Error Responses
-
-| Status | Condition |
-|--------|-----------|
-| `404` | Employee not found, or no overtime entry for this date |
-| `422` | Date outside allowed backdate window |
-| `422` | Employee not Present on that date |
-
----
-
-## 10. List Support Tickets
+## 8. List Support Tickets
 
 **`GET /api/v1/agent/tickets`**
 
@@ -515,7 +418,7 @@ Returns tickets created by the authenticated agent (newest activity first).
 
 ---
 
-## 11. Create Support Ticket
+## 9. Create Support Ticket
 
 **`POST /api/v1/agent/tickets`**
 
@@ -563,7 +466,7 @@ Creates a ticket and stores the first message in one step.
 
 ---
 
-## 12. Get Support Ticket Detail
+## 10. Get Support Ticket Detail
 
 **`GET /api/v1/agent/tickets/{id}`**
 
@@ -609,7 +512,7 @@ Returns the full message thread. Only the ticket owner can access it.
 
 ---
 
-## 13. Reply to Support Ticket
+## 11. Reply to Support Ticket
 
 **`POST /api/v1/agent/tickets/{id}/messages`**
 
@@ -674,7 +577,7 @@ Adds an agent reply. **Closed tickets cannot accept new messages.**
 ```json
 {
   "success": false,
-  "message": "Overtime can only be logged on days the employee is marked Present."
+  "message": "Cannot mark attendance for a future date."
 }
 ```
 
@@ -698,18 +601,16 @@ Enforced server-side; the mobile app should mirror these in the UI where possibl
 |---|------|
 | 1 | Agent can only access employees **assigned to them** |
 | 2 | Only **active** employees are returned |
-| 3 | **No future dates** for attendance or overtime |
+| 3 | **No future dates** for attendance |
 | 4 | **Backdate limit** applies (admin setting `attendance_backdate_limit_days`, default: **2 days**) |
-| 5 | Overtime only allowed when attendance status is **`present`** for that date |
-| 6 | **Deactivated agent** receives `403` on all protected routes |
-| 7 | No create/update when the **salary period is finalized** |
-| 8 | One attendance record per employee per day (upsert on duplicate date) |
-| 9 | **`shift` is required** when marking **`present`**: `day`, `night`, or `both` (absent records have `shift = null`) |
-| 10 | **`both` shift** counts as two shift units for salary (`daily_salary × 2`) |
-| 11 | One overtime record per employee per day (upsert on duplicate date) |
-| 12 | Login revokes previous tokens (single session per agent) |
-| 13 | Agent can only access **their own** support tickets |
-| 14 | Support ticket replies are blocked when status is **`closed`** (admin closes only) |
+| 5 | **Deactivated agent** receives `403` on all protected routes |
+| 6 | No create/update when the **salary period is finalized** |
+| 7 | One attendance record per employee per day (upsert on duplicate date) |
+| 8 | **`shift` is required** when marking **`present`**: `day`, `night`, or `both` (absent records have `shift = null`) |
+| 9 | Salary is **shift-based**: `day`/`night` = `1 × daily_salary`; `both` = `2 × daily_salary` |
+| 10 | Login revokes previous tokens (single session per agent) |
+| 11 | Agent can only access **their own** support tickets |
+| 12 | Support ticket replies are blocked when status is **`closed`** (admin closes only) |
 
 ---
 
@@ -731,9 +632,8 @@ Employee List
 
 Employee Detail
   └─ GET /employees/{id}
-       ├─ Mark Attendance → POST /employees/{id}/attendance
-       └─ Log Overtime     → POST /employees/{id}/overtime
-            (only if status = present for selected date)
+       └─ Mark Attendance → POST /employees/{id}/attendance
+            (require shift when status = present)
 
 Support Tickets
   └─ GET /tickets → list
@@ -826,3 +726,4 @@ curl -X POST http://localhost/Adithya-Security-Services/public/api/v1/agent/empl
 | 2026-08-04 | v1.1 | Added `GET /dashboard` with agent-scoped stats |
 | 2026-08-04 | v1.2 | Added support tickets (list, create, detail, reply) |
 | 2026-08-06 | v1.3 | Attendance **shift** field (`day` / `night` / `both`) required when marking Present; exposed in list, detail, dashboard, and salary calculations |
+| 2026-08-10 | v1.4 | **Removed overtime / extra hours** entirely. Salary is shift-based only. Dropped `extra_hour_rate`, `extra_hours`, `extra_hours_today`, and overtime endpoints |

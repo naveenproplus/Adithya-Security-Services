@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SalaryController;
 use App\Http\Controllers\Admin\SecurityEmployeeController;
+use App\Http\Controllers\Admin\AppUpdateController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SupportTicketController;
 use App\Http\Controllers\Admin\UserController;
@@ -151,6 +152,12 @@ Route::middleware(['admin'])->group(function () {
     Route::controller(SettingController::class)->prefix('settings')->group(function () {
         Route::get('/', 'index')->name('admin.settings.index');
         Route::put('/', 'update')->name('admin.settings.update');
+    });
+
+    // App Update
+    Route::controller(AppUpdateController::class)->prefix('app-update')->group(function () {
+        Route::get('/', 'index')->name('admin.app-update.index');
+        Route::put('/', 'update')->name('admin.app-update.update');
     });
 
     // Action Logs

@@ -58,7 +58,6 @@
                                 <th>Agent</th>
                                 <th class="text-center">Present</th>
                                 <th class="text-center">Absent</th>
-                                <th class="text-center">Extra Hrs</th>
                                 <th class="text-end">Gross</th>
                                 <th class="text-end">Advances</th>
                                 <th class="text-end">Deductions</th>
@@ -78,7 +77,6 @@
                                     <td>{{ $s->employee?->agent?->name ?? '—' }}</td>
                                     <td class="text-center">{{ $s->present_days }}</td>
                                     <td class="text-center">{{ $s->absent_days }}</td>
-                                    <td class="text-center">{{ $s->total_extra_hours }}</td>
                                     <td class="text-end">₹{{ number_format($s->gross_salary, 2) }}</td>
                                     <td class="text-end">₹{{ number_format($s->total_advances, 2) }}</td>
                                     <td class="text-end">₹{{ number_format($s->total_deductions, 2) }}</td>

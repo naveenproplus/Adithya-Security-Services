@@ -17,7 +17,6 @@ return new class extends Migration
             $table->unsignedSmallInteger('total_working_days');
             $table->unsignedSmallInteger('present_days')->default(0);
             $table->unsignedSmallInteger('absent_days')->default(0);
-            $table->decimal('total_extra_hours', 7, 2)->default(0);
             $table->decimal('gross_salary', 10, 2)->default(0);
             $table->decimal('total_advances', 10, 2)->default(0);
             $table->decimal('total_deductions', 10, 2)->default(0);
