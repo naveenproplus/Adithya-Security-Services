@@ -3,28 +3,36 @@
 namespace Database\Seeders;
 
 use App\Models\Setting;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class SettingSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Demo default application settings.
      */
-    public function run()
+    public function run(): void
     {
-        Setting::setValue('app_date_format', 'd M Y');
-        Setting::setValue('app_time_format', 'h:i A');
-        Setting::setValue('app_date_time_format', 'd M Y h:i A');
-        Setting::setValue('app_logo', '');
-        Setting::setValue('app_address', '');
-        Setting::setValue('app_email', '');
-        Setting::setValue('app_mobile', '');
-        Setting::setValue('app_whatsapp', '');
-        Setting::setValue('app_facebook', '');
-        Setting::setValue('app_instagram', '');
-        Setting::setValue('app_twitter', '');
-        Setting::setValue('app_linkedin', '');
-        Setting::setValue('is_backup', '1');
+        $defaults = [
+            'company_name' => 'Adithya Security Services',
+            'salary_month_start_day' => '26',
+            'attendance_backdate_limit_days' => '2',
+            'app_date_format' => 'd M Y',
+            'app_time_format' => 'h:i A',
+            'app_date_time_format' => 'd M Y h:i A',
+            'app_logo' => '',
+            'app_address' => 'Hyderabad, Telangana, India',
+            'app_email' => 'info@adithyasecurity.com',
+            'app_mobile' => '9000000000',
+            'app_whatsapp' => '9000000000',
+            'app_facebook' => 'https://facebook.com/adithyasecurity',
+            'app_instagram' => 'https://instagram.com/adithyasecurity',
+            'app_twitter' => '',
+            'app_linkedin' => '',
+            'is_backup' => '1',
+        ];
+
+        foreach ($defaults as $key => $value) {
+            Setting::setValue($key, $value);
         }
+    }
 }

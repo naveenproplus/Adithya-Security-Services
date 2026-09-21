@@ -779,8 +779,6 @@ These accounts are created by `database/seeders/AgentSeeder.php` when you run `p
 | Name | Mobile | Password | Status |
 |------|--------|----------|--------|
 | Agent One | `9000000001` | `agent@123` | Active |
-| Agent Two | `9000000002` | `agent@123` | Active |
-| Agent Three | `9000000003` | `agent@123` | Active |
 
 **Seed command:**
 ```bash
