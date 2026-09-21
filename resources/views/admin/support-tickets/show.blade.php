@@ -36,12 +36,12 @@
                         </tr>
                         <tr>
                             <td class="text-muted">Created</td>
-                            <td>{{ $ticket->created_at->format('d M Y H:i') }}</td>
+                            <td>{{ format_datetime($ticket->created_at) }}</td>
                         </tr>
                         @if($ticket->isClosed())
                         <tr>
                             <td class="text-muted">Closed</td>
-                            <td>{{ $ticket->closed_at?->format('d M Y H:i') ?? '—' }}</td>
+                            <td>{{ format_datetime($ticket->closed_at) }}</td>
                         </tr>
                         <tr>
                             <td class="text-muted">Closed By</td>
@@ -76,7 +76,7 @@
                             <div class="p-3 rounded {{ $isAdmin ? 'bg-primary-transparent' : 'bg-light' }}" style="max-width: 80%;">
                                 <div class="d-flex justify-content-between gap-3 mb-1">
                                     <span class="fw-semibold fs-13">{{ $message->senderName() }}</span>
-                                    <span class="text-muted fs-11">{{ $message->created_at->format('d M Y H:i') }}</span>
+                                    <span class="text-muted fs-11">{{ format_datetime($message->created_at) }}</span>
                                 </div>
                                 <div class="fs-13" style="white-space: pre-wrap;">{{ $message->body }}</div>
                                 <div class="mt-1">

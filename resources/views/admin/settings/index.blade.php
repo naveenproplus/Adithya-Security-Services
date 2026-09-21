@@ -114,6 +114,78 @@
                             </div>
                         </div>
 
+                        <!-- Date & Time Formats -->
+                        <div class="row">
+                            <div class="col-12">
+                                <h6 class="border-bottom pb-2 mb-3 mt-3">Date &amp; Time Formats</h6>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Date Format <span class="text-danger">*</span></label>
+                                <select name="app_date_format" class="form-control @error('app_date_format') is-invalid @enderror" required>
+                                    @php
+                                        $dateFormats = [
+                                            'd M Y' => '21 Sep 2026',
+                                            'd/m/Y' => '21/09/2026',
+                                            'd-m-Y' => '21-09-2026',
+                                            'Y-m-d' => '2026-09-21',
+                                            'd M, Y' => '21 Sep, 2026',
+                                        ];
+                                        $currentDateFormat = old('app_date_format', $settings['app_date_format'] ?? 'd M Y');
+                                    @endphp
+                                    @foreach($dateFormats as $value => $label)
+                                        <option value="{{ $value }}" {{ $currentDateFormat === $value ? 'selected' : '' }}>{{ $label }} ({{ $value }})</option>
+                                    @endforeach
+                                </select>
+                                @error('app_date_format')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Time Format <span class="text-danger">*</span></label>
+                                <select name="app_time_format" class="form-control @error('app_time_format') is-invalid @enderror" required>
+                                    @php
+                                        $timeFormats = [
+                                            'h:i A' => '02:30 PM',
+                                            'H:i' => '14:30',
+                                            'h:i:s A' => '02:30:00 PM',
+                                            'H:i:s' => '14:30:00',
+                                        ];
+                                        $currentTimeFormat = old('app_time_format', $settings['app_time_format'] ?? 'h:i A');
+                                    @endphp
+                                    @foreach($timeFormats as $value => $label)
+                                        <option value="{{ $value }}" {{ $currentTimeFormat === $value ? 'selected' : '' }}>{{ $label }} ({{ $value }})</option>
+                                    @endforeach
+                                </select>
+                                @error('app_time_format')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Date Time Format <span class="text-danger">*</span></label>
+                                <select name="app_date_time_format" class="form-control @error('app_date_time_format') is-invalid @enderror" required>
+                                    @php
+                                        $dateTimeFormats = [
+                                            'd M Y h:i A' => '21 Sep 2026 02:30 PM',
+                                            'd/m/Y h:i A' => '21/09/2026 02:30 PM',
+                                            'd-m-Y H:i' => '21-09-2026 14:30',
+                                            'Y-m-d H:i' => '2026-09-21 14:30',
+                                            'd M Y H:i' => '21 Sep 2026 14:30',
+                                        ];
+                                        $currentDateTimeFormat = old('app_date_time_format', $settings['app_date_time_format'] ?? 'd M Y h:i A');
+                                    @endphp
+                                    @foreach($dateTimeFormats as $value => $label)
+                                        <option value="{{ $value }}" {{ $currentDateTimeFormat === $value ? 'selected' : '' }}>{{ $label }} ({{ $value }})</option>
+                                    @endforeach
+                                </select>
+                                @error('app_date_time_format')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
                         <!-- Salary & Attendance Settings -->
                         <div class="row">
                             <div class="col-12">

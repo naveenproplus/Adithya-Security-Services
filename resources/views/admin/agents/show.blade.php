@@ -33,6 +33,10 @@
                             <td>{{ $agent->address ?? '—' }}</td>
                         </tr>
                         <tr>
+                            <td class="text-muted">Companies</td>
+                            <td>{{ $agent->companies->count() }}</td>
+                        </tr>
+                        <tr>
                             <td class="text-muted">Employees</td>
                             <td>{{ $agent->securityEmployees->count() }}</td>
                         </tr>
@@ -49,6 +53,50 @@
         </div>
 
         <div class="col-md-8">
+            <div class="card custom-card mb-3">
+                <div class="card-header">
+                    <h3 class="card-title">Companies</h3>
+                </div>
+                <div class="card-body">
+                    @if($agent->companies->isEmpty())
+                        <p class="text-muted mb-0">No companies assigned to this agent yet.</p>
+                    @else
+                        <div class="table-responsive">
+                            <table class="table table-bordered mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Mobile</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($agent->companies as $company)
+                                        <tr>
+                                            <td>{{ $company->name }}</td>
+                                            <td>{{ $company->mobile ?? '—' }}</td>
+                                            <td>
+                                                @if($company->is_active)
+                                                    <span class="badge bg-success-transparent">Active</span>
+                                                @else
+                                                    <span class="badge bg-warning-transparent">Inactive</span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('admin.companies.show', $company->id) }}" class="btn btn-info-light btn-sm btn-icon btn-wave" title="View">
+                                                    <i class="ri-eye-line"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
             <div class="card custom-card">
                 <div class="card-header">
                     <h3 class="card-title">Assigned Security Employees</h3>
@@ -63,7 +111,7 @@
                                     <tr>
                                         <th>Name</th>
                                         <th>Mobile</th>
-                                        <th>Work Location</th>
+                                        <th>Company</th>
                                         <th>Daily Salary</th>
                                         <th>Status</th>
                                         <th>Actions</th>
@@ -74,7 +122,7 @@
                                         <tr>
                                             <td>{{ $emp->name }}</td>
                                             <td>{{ $emp->mobile ?? '—' }}</td>
-                                            <td>{{ $emp->work_location }}</td>
+                                            <td>{{ $emp->company?->name ?? '—' }}</td>
                                             <td>₹{{ number_format($emp->daily_salary, 2) }}</td>
                                             <td>
                                                 @if($emp->is_active)

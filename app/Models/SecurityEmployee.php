@@ -12,6 +12,7 @@ class SecurityEmployee extends Model
     use HasFactory, SoftDeletes, LogsActivity;
 
     protected $fillable = [
+        'company_id',
         'agent_id',
         'name',
         'mobile',
@@ -19,7 +20,6 @@ class SecurityEmployee extends Model
         'address',
         'id_proof_type',
         'id_proof_file',
-        'work_location',
         'daily_salary',
         'is_active',
     ];
@@ -28,6 +28,11 @@ class SecurityEmployee extends Model
         'is_active'    => 'boolean',
         'daily_salary' => 'decimal:2',
     ];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
 
     public function agent()
     {

@@ -25,7 +25,7 @@
         </div>
         <div class="table-responsive">
             <table id="report_table" class="table table-bordered w-100">
-                <thead><tr><th>S.No</th><th>Date</th><th>Employee</th><th>Work Location</th><th>Agent</th><th>Status</th><th>Shift</th></tr></thead>
+                <thead><tr><th>S.No</th><th>Date</th><th>Employee</th><th>Company</th><th>Agent</th><th>Status</th><th>Shift</th></tr></thead>
             </table>
         </div>
     </div>
@@ -54,7 +54,7 @@ $(function () {
             {data: 'DT_RowIndex', orderable: false, searchable: false},
             {data: 'date'},
             {data: 'employee_name'},
-            {data: 'work_location'},
+            {data: 'company_name'},
             {data: 'agent_name'},
             {data: 'status_badge'},
             {data: 'shift_label'},

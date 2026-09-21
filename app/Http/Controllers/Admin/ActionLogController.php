@@ -35,7 +35,7 @@ class ActionLogController extends Controller
                 return '-';
             })
             ->editColumn('created_at', function ($log) {
-                return $log->created_at ? $log->created_at->format('d-M-y h:i:s A') : '-';
+                return format_datetime($log->created_at);
             })
             ->addColumn('view', function ($log) {
                 return '<a href="' . route('admin.action-logs.show', $log->id) . '" class="btn btn-primary-light btn-sm btn-wave">View</a>';

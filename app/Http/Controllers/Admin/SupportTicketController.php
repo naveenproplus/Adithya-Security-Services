@@ -37,7 +37,7 @@ class SupportTicketController extends Controller
 
                     return e(mb_strimwidth($msg->body, 0, 80, '…'));
                 })
-                ->addColumn('last_activity', fn (SupportTicket $t) => $t->updated_at?->format('d M Y H:i') ?? '—')
+                ->addColumn('last_activity', fn (SupportTicket $t) => format_datetime($t->updated_at))
                 ->addColumn('actions', function (SupportTicket $t) {
                     return '<a href="'.route('admin.support-tickets.show', $t->id).'" class="btn btn-info-light btn-sm btn-icon btn-wave" title="View"><i class="ri-eye-line"></i></a>';
                 })

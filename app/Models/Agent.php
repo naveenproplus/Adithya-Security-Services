@@ -31,6 +31,11 @@ class Agent extends Authenticatable
 
     protected array $hiddenFromLog = ['password', 'password1'];
 
+    public function companies()
+    {
+        return $this->hasMany(Company::class);
+    }
+
     public function securityEmployees()
     {
         return $this->hasMany(SecurityEmployee::class);

@@ -65,7 +65,7 @@
                             <tbody>
                                 @foreach($expenses as $e)
                                     <tr>
-                                        <td>{{ $e->date->format('d M Y') }}</td>
+                                        <td>{{ format_date($e->date) }}</td>
                                         <td>{{ $e->category }}</td>
                                         <td>{{ $e->salary_period ?? '—' }}</td>
                                         <td class="text-end">₹{{ number_format($e->amount, 2) }}</td>

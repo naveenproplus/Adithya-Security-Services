@@ -22,6 +22,7 @@ class PermissionSeeder extends Seeder
             ['model' => 'Backups', 'permissions' => ['View']],
             // Business modules
             ['model' => 'Agents', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export', 'Password']],
+            ['model' => 'Companies', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export']],
             ['model' => 'Security Employees', 'permissions' => ['View', 'Create', 'Edit', 'Delete', 'Restore', 'Export']],
             ['model' => 'Attendance', 'permissions' => ['View', 'Edit', 'Export']],
             ['model' => 'Support Tickets', 'permissions' => ['View', 'Reply', 'Close', 'Export']],

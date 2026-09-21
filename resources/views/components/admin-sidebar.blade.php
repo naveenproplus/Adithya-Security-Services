@@ -35,6 +35,15 @@
                 </li>
                 @endcan
 
+                @can('View Companies')
+                <li class="slide">
+                    <a href="{{ route('admin.companies.index') }}" class="side-menu__item{{ request()->routeIs('admin.companies.*') ? ' active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 21h18M5 21V7l7-4l7 4v14M9 21v-6h6v6" color="currentColor"/></svg>
+                        <span class="side-menu__label">Companies</span>
+                    </a>
+                </li>
+                @endcan
+
                 @can('View Security Employees')
                 <li class="slide">
                     <a href="{{ route('admin.security-employees.index') }}" class="side-menu__item{{ request()->routeIs('admin.security-employees.*') ? ' active' : '' }}">

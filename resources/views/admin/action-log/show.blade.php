@@ -41,7 +41,7 @@
                 <div class="col-sm-8">{{ $log->ip }}</div>
 
                 <div class="col-sm-4 fw-medium text-muted">Time</div>
-                <div class="col-sm-8">{{ $log->created_at ? $log->created_at->format('d-M-y h:i:s A') : '-' }}</div>
+                <div class="col-sm-8">{{ format_datetime($log->created_at, '-') }}</div>
             </div>
 
             @if(in_array($log->action, ['update', 'updated']) && $log->old_data && $log->new_data)
@@ -75,8 +75,8 @@
                             @forelse($changedFields as $field => $values)
                                 <tr>
                                     <td class="fw-medium">{{ ucwords(str_replace('_', ' ', $field)) }}</td>
-                                    <td><span class="badge bg-danger-transparent">{{ is_array($values['old']) ? json_encode($values['old']) : ($values['old'] ?? 'null') }}</span></td>
-                                    <td><span class="badge bg-success-transparent">{{ is_array($values['new']) ? json_encode($values['new']) : ($values['new'] ?? 'null') }}</span></td>
+                                    <td><span class="badge bg-danger-transparent">{{ is_array($values['old']) ? json_encode($values['old']) : format_display_value($values['old'] ?? null) }}</span></td>
+                                    <td><span class="badge bg-success-transparent">{{ is_array($values['new']) ? json_encode($values['new']) : format_display_value($values['new'] ?? null) }}</span></td>
                                 </tr>
                             @empty
                                 <tr>
@@ -91,12 +91,12 @@
             <div class="row gy-3 mt-3">
                 <div class="col-sm-4 fw-medium text-muted">Old Data</div>
                 <div class="col-sm-8">
-                    <pre class="p-3 border rounded bg-light mb-0 overflow-auto">{{ json_encode($log->old_data, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre>
+                    <pre class="p-3 border rounded bg-light mb-0 overflow-auto">{{ json_encode(format_display_array(is_array($log->old_data) ? $log->old_data : json_decode(json_encode($log->old_data), true) ?? []), JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre>
                 </div>
 
                 <div class="col-sm-4 fw-medium text-muted">New Data</div>
                 <div class="col-sm-8">
-                    <pre class="p-3 border rounded bg-light mb-0 overflow-auto">{{ json_encode($log->new_data, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre>
+                    <pre class="p-3 border rounded bg-light mb-0 overflow-auto">{{ json_encode(format_display_array(is_array($log->new_data) ? $log->new_data : json_decode(json_encode($log->new_data), true) ?? []), JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre>
                 </div>
             </div>
 

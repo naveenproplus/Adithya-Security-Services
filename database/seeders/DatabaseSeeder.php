@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call(PermissionSeeder::class);
         $this->call(SettingMasterSeeder::class);
         $this->call(AgentSeeder::class);
+        $this->call(CompanySeeder::class);
         $this->call(SecurityEmployeeSeeder::class);
         $this->call(EmployeeAgentAssignmentSeeder::class);
         $this->call(EmployeeSalaryRateSeeder::class);

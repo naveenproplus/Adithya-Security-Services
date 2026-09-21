@@ -34,7 +34,7 @@ class AttendanceController extends Controller
 
     protected function indexAPI(Request $request, DataTables $datatables)
     {
-        $query = Attendance::with(['employee', 'agent'])
+        $query = Attendance::with(['employee.company', 'agent'])
             ->when($request->filter_date, fn ($q) => $q->where('date', $request->filter_date))
             ->when($request->filter_agent_id, fn ($q) => $q->where('agent_id', $request->filter_agent_id))
             ->when($request->filter_employee_id, fn ($q) => $q->where('employee_id', $request->filter_employee_id))
@@ -45,7 +45,8 @@ class AttendanceController extends Controller
             ->addIndexColumn()
             ->addColumn('employee_name', fn ($a) => $a->employee?->name ?? '—')
             ->addColumn('agent_name', fn ($a) => $a->agent?->name ?? '—')
-            ->addColumn('work_location', fn ($a) => $a->employee?->work_location ?? '—')
+            ->addColumn('company_name', fn ($a) => $a->employee?->company?->name ?? '—')
+            ->editColumn('date', fn ($a) => format_date($a->date))
             ->addColumn('status_badge', function ($a) {
                 return $a->status === 'present'
                     ? '<span class="badge bg-success-transparent">Present</span>'

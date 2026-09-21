@@ -4,12 +4,13 @@
     $totalMarked = (int) (($stats['present_today'] ?? 0) + ($stats['absent_today'] ?? 0));
     $presentRate = $totalMarked > 0 ? round((($stats['present_today'] ?? 0) / $totalMarked) * 100, 1) : 0;
     $absentRate = $totalMarked > 0 ? round((($stats['absent_today'] ?? 0) / $totalMarked) * 100, 1) : 0;
-    $locationCount = isset($locationSummary) ? $locationSummary->count() : 0;
+    $companyCount = isset($companySummary) ? $companySummary->count() : (int) ($stats['companies'] ?? 0);
     $topAgent = isset($agentSummary) ? $agentSummary->sortByDesc('present_count')->first() : null;
     $topPresent = (int) ($topAgent->present_count ?? 0);
 
     $employeeBase = max(1, (int) ($stats['security_personnel'] ?? 0));
     $agentBase = max(1, (int) ($stats['agents'] ?? 0));
+    $companyBase = max(1, (int) ($stats['companies'] ?? 0));
 @endphp
 <div class="container-fluid">
     <!-- Start:: row-1 -->
@@ -157,17 +158,17 @@
                             <div class="card-title mb-sm-0 mb-2">
                                 Performance By Category
                             </div>
-                            <div class="btn-group" role="group" aria-label="Basic example">
-                                <button type="button" class="btn btn-secondary-light btn-sm btn-wave waves-effect waves-light">
+                            <div class="btn-group" role="group" aria-label="Performance period">
+                                <button type="button" class="btn btn-secondary-light btn-sm btn-wave waves-effect waves-light" data-performance-period="1W">
                                     1W
                                 </button>
-                                <button type="button" class="btn btn-secondary-light btn-sm btn-wave waves-effect waves-light">
+                                <button type="button" class="btn btn-secondary-light btn-sm btn-wave waves-effect waves-light" data-performance-period="1M">
                                     1M
                                 </button>
-                                <button type="button" class="btn btn-secondary-light btn-sm btn-wave waves-effect waves-light">
+                                <button type="button" class="btn btn-secondary-light btn-sm btn-wave waves-effect waves-light" data-performance-period="6M">
                                     6M
                                 </button>
-                                <button type="button" class="btn btn-secondary btn-sm btn-wave waves-effect waves-light">
+                                <button type="button" class="btn btn-secondary btn-sm btn-wave waves-effect waves-light" data-performance-period="1Y">
                                     1Y
                                 </button>
                             </div>
@@ -243,33 +244,6 @@
             </div>
         </div>
         <div class="col-xxl-3">
-            <div class="card custom-card hrm-banner-card">
-                <div class="img-container">
-                    <img src="{{ asset('admin_assets/assets/images/media/backgrounds/6.png') }}">
-                </div>
-                <div class="card-body p-4 position-relative z-3">
-                    <div class="row">
-                        <div class="col-xl-9">
-                            <div>
-                                <h5 class="mb-2 fw-semibold">
-                                    Operations Snapshot
-                                </h5>
-                                <p class="mb-3">
-                                    Attendance and deployment metrics are synced from live operational records.
-                                </p>
-                                <a href="{{ route('admin.reports.index') }}" class="fw-semibold text-secondary text-decoration-underline">
-                                    Open Reports
-                                    <i class="ti ti-arrow-narrow-right">
-                                    </i>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="col-xl-3">
-                            <img src="{{ asset('admin_assets/assets/images/media/media-93.png') }}" alt="img" class="dash-img d-sm-block d-none">
-                        </div>
-                    </div>
-                </div>
-            </div>
             <div class="card custom-card">
                 <div class="card-header justify-content-between pb-2">
                     <div class="card-title">
@@ -395,6 +369,33 @@
                             <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap">
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="lh-1">
+                                        <span class="avatar avatar-sm avatar-rounded bg-teal-transparent">
+                                            <i class="ti ti-building fs-18">
+                                            </i>
+                                        </span>
+                                    </div>
+                                    <div class="fw-semibold">
+                                        Active Companies
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-end gap-2">
+                                    <span class="badge bg-success-transparent">
+                                        Live
+                                    </span>
+                                    <div class="fw-semibold">
+                                        {{ $stats['companies'] ?? 0 }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="progress progress-xs" role="progressbar" aria-valuenow="{{ min(100, round((($stats['companies'] ?? 0) / $companyBase) * 100)) }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-success progress-bar-striped" style="width: {{ min(100, round((($stats['companies'] ?? 0) / $companyBase) * 100)) }}%">
+                                </div>
+                            </div>
+                        </li>
+                        <li class="list-group-item">
+                            <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="lh-1">
                                         <span class="avatar avatar-sm avatar-rounded bg-info-transparent">
                                             <i class="ti ti-calendar-check fs-18">
                                             </i>
@@ -447,6 +448,7 @@
                                 <tr>
                                     <th class="text-center">#</th>
                                     <th>Agent</th>
+                                    <th class="text-center">Companies</th>
                                     <th class="text-center">Guards</th>
                                     <th class="text-center">Present</th>
                                     <th class="text-center">Absent</th>
@@ -460,6 +462,7 @@
                                             <div class="fw-medium">{{ $agent->name }}</div>
                                             <div class="fs-12 text-muted">{{ $agent->mobile ?: '—' }}</div>
                                         </td>
+                                        <td class="text-center">{{ $agent->company_count ?? 0 }}</td>
                                         <td class="text-center">{{ $agent->employee_count ?? 0 }}</td>
                                         <td class="text-center">
                                             <span class="badge bg-success-transparent text-success">{{ $agent->present_count ?? 0 }}</span>
@@ -513,7 +516,7 @@
                                 <tr>
                                     <th scope="col" class="text-center">S.No</th>
                                     <th scope="col">Employee Name</th>
-                                    <th scope="col">Work Location</th>
+                                    <th scope="col">Company</th>
                                     <th scope="col">Assigned Agent</th>
                                     <th scope="col">Today's Status</th>
                                     <th scope="col">Action</th>
@@ -544,7 +547,7 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>{{ $employee->work_location ?: '—' }}</td>
+                                        <td>{{ $employee->company?->name ?: '—' }}</td>
                                         <td>{{ $employee->agent?->name ?? '—' }}</td>
                                         <td>
                                             @if($todayStatus === 'present')
@@ -598,6 +601,58 @@
         </div>
     </div>
     <!-- End:: row-3 -->
+
+    <!-- Start:: row-4 company summary -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card custom-card">
+                <div class="card-header justify-content-between">
+                    <div class="card-title">Today by Company</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-primary-transparent">{{ $companyCount }} companies marked today</span>
+                        @can('View Companies')
+                            <a href="{{ route('admin.companies.index') }}" class="btn btn-sm btn-primary-light btn-wave">
+                                Manage Companies
+                            </a>
+                        @endcan
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table text-nowrap mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Company</th>
+                                    <th scope="col" class="text-center">Present</th>
+                                    <th scope="col" class="text-center">Absent</th>
+                                    <th scope="col" class="text-center">Total Marked</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($companySummary ?? [] as $row)
+                                    <tr>
+                                        <td class="fw-medium">{{ $row->company_name }}</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-success-transparent">{{ (int) $row->present }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-danger-transparent">{{ (int) $row->absent }}</span>
+                                        </td>
+                                        <td class="text-center">{{ (int) $row->present + (int) $row->absent }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">No attendance marked for any company today.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End:: row-4 -->
 </div>
 </div>
 <!-- End::app-content -->

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SecurityEmployeeRequest;
-use App\Models\Agent;
+use App\Models\Company;
 use App\Models\EmployeeAgentAssignment;
 use App\Models\EmployeeSalaryRate;
 use App\Models\SecurityEmployee;
@@ -31,37 +31,44 @@ class SecurityEmployeeController extends Controller
     public function indexAPI(DataTables $datatables)
     {
         $this->authorize('View Security Employees');
-        $query = SecurityEmployee::withTrashed()->with('agent');
+        $query = SecurityEmployee::withTrashed()->with(['agent', 'company']);
 
         return $datatables->eloquent($query)
             ->addIndexColumn()
-            ->addColumn('agent_name', fn(SecurityEmployee $e) => $e->agent?->name ?? '—')
+            ->addColumn('company_name', fn (SecurityEmployee $e) => $e->company?->name ?? '—')
+            ->addColumn('agent_name', fn (SecurityEmployee $e) => $e->agent?->name ?? '—')
             ->addColumn('status', function (SecurityEmployee $e) {
-                if ($e->trashed()) return '<span class="badge bg-danger-transparent">Deleted</span>';
-                if (! $e->is_active) return '<span class="badge bg-warning-transparent">Inactive</span>';
+                if ($e->trashed()) {
+                    return '<span class="badge bg-danger-transparent">Deleted</span>';
+                }
+                if (! $e->is_active) {
+                    return '<span class="badge bg-warning-transparent">Inactive</span>';
+                }
+
                 return '<span class="badge bg-success-transparent">Active</span>';
             })
-            ->addColumn('formatted_salary', fn(SecurityEmployee $e) => '₹' . number_format($e->daily_salary, 2))
+            ->addColumn('formatted_salary', fn (SecurityEmployee $e) => '₹'.number_format($e->daily_salary, 2))
             ->addColumn('actions', function (SecurityEmployee $e) {
                 $canRestore = auth()->user()->can('Restore Security Employees');
-                $canEdit    = auth()->user()->can('Edit Security Employees');
-                $canDelete  = auth()->user()->can('Delete Security Employees');
+                $canEdit = auth()->user()->can('Edit Security Employees');
+                $canDelete = auth()->user()->can('Delete Security Employees');
 
                 $button = '<div class="d-flex justify-content-center gap-1">';
                 if ($e->trashed()) {
                     if ($canRestore) {
-                        $button .= '<a href="javascript:void(0);" onclick="commonRestore(\'' . route('admin.security-employees.restore', $e->id) . '\', \'Employee\')" class="btn btn-warning-light btn-sm btn-icon btn-wave" title="Restore"><i class="ri-arrow-go-back-line"></i></a>';
+                        $button .= '<a href="javascript:void(0);" onclick="commonRestore(\''.route('admin.security-employees.restore', $e->id).'\', \'Employee\')" class="btn btn-warning-light btn-sm btn-icon btn-wave" title="Restore"><i class="ri-arrow-go-back-line"></i></a>';
                     }
                 } else {
-                    $button .= '<a href="' . route('admin.security-employees.show', $e->id) . '" class="btn btn-info-light btn-sm btn-icon btn-wave" title="View"><i class="ri-eye-line"></i></a>';
+                    $button .= '<a href="'.route('admin.security-employees.show', $e->id).'" class="btn btn-info-light btn-sm btn-icon btn-wave" title="View"><i class="ri-eye-line"></i></a>';
                     if ($canEdit) {
-                        $button .= '<a href="' . route('admin.security-employees.edit', $e->id) . '" class="btn btn-primary-light btn-sm btn-icon btn-wave" title="Edit"><i class="ri-pencil-line"></i></a>';
+                        $button .= '<a href="'.route('admin.security-employees.edit', $e->id).'" class="btn btn-primary-light btn-sm btn-icon btn-wave" title="Edit"><i class="ri-pencil-line"></i></a>';
                     }
                     if ($canDelete) {
-                        $button .= '<a href="javascript:void(0);" onclick="commonDelete(\'' . route('admin.security-employees.destroy', $e->id) . '\', \'Employee\')" class="btn btn-danger-light btn-sm btn-icon btn-wave" title="Delete"><i class="ri-delete-bin-line"></i></a>';
+                        $button .= '<a href="javascript:void(0);" onclick="commonDelete(\''.route('admin.security-employees.destroy', $e->id).'\', \'Employee\')" class="btn btn-danger-light btn-sm btn-icon btn-wave" title="Delete"><i class="ri-delete-bin-line"></i></a>';
                     }
                 }
                 $button .= '</div>';
+
                 return $button;
             })
             ->rawColumns(['status', 'actions'])
@@ -71,9 +78,10 @@ class SecurityEmployeeController extends Controller
     public function create()
     {
         $this->authorize('Create Security Employees');
-        $item   = null;
-        $agents = Agent::where('is_active', true)->orderBy('name')->get();
-        return view('admin.security-employees.data', compact('item', 'agents'));
+        $item = null;
+        $companies = Company::with('agent')->where('is_active', true)->orderBy('name')->get();
+
+        return view('admin.security-employees.data', compact('item', 'companies'));
     }
 
     public function store(SecurityEmployeeRequest $request)
@@ -82,6 +90,8 @@ class SecurityEmployeeController extends Controller
         try {
             DB::beginTransaction();
             $data = $request->validated();
+            $company = Company::findOrFail($data['company_id']);
+            $data['agent_id'] = $company->agent_id;
 
             if ($request->hasFile('photo')) {
                 $data['photo'] = $request->file('photo')->store('employees/photos', 'public');
@@ -92,43 +102,45 @@ class SecurityEmployeeController extends Controller
 
             $employee = SecurityEmployee::create($data);
 
-            // Record initial salary rate
             EmployeeSalaryRate::create([
-                'employee_id'    => $employee->id,
-                'daily_salary'   => $data['daily_salary'],
+                'employee_id' => $employee->id,
+                'daily_salary' => $data['daily_salary'],
                 'effective_from' => Carbon::today()->toDateString(),
             ]);
 
-            // Record initial agent assignment
             EmployeeAgentAssignment::create([
-                'employee_id'  => $employee->id,
-                'agent_id'     => $data['agent_id'],
-                'effective_from'=> Carbon::today()->toDateString(),
+                'employee_id' => $employee->id,
+                'agent_id' => $data['agent_id'],
+                'effective_from' => Carbon::today()->toDateString(),
                 'effective_to' => null,
             ]);
 
             DB::commit();
+
             return redirect()->route('admin.security-employees.index')->with('success', 'Security employee created successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('[SecurityEmployeeController@store] Exception: ' . $e->getMessage());
-            return back()->withErrors(['name' => 'Error: ' . $e->getMessage()])->withInput();
+            Log::error('[SecurityEmployeeController@store] Exception: '.$e->getMessage());
+
+            return back()->withErrors(['name' => 'Error: '.$e->getMessage()])->withInput();
         }
     }
 
     public function show(SecurityEmployee $securityEmployee)
     {
         $this->authorize('View Security Employees');
-        $securityEmployee->load(['agent', 'salaryRates', 'assignments.agent', 'salarySummaries', 'advances', 'deductions']);
+        $securityEmployee->load(['agent', 'company', 'salaryRates', 'assignments.agent', 'salarySummaries', 'advances', 'deductions']);
+
         return view('admin.security-employees.show', ['employee' => $securityEmployee]);
     }
 
     public function edit(SecurityEmployee $securityEmployee)
     {
         $this->authorize('Edit Security Employees');
-        $item   = $securityEmployee;
-        $agents = Agent::where('is_active', true)->orderBy('name')->get();
-        return view('admin.security-employees.data', compact('item', 'agents'));
+        $item = $securityEmployee;
+        $companies = Company::with('agent')->where('is_active', true)->orderBy('name')->get();
+
+        return view('admin.security-employees.data', compact('item', 'companies'));
     }
 
     public function update(SecurityEmployeeRequest $request, SecurityEmployee $securityEmployee)
@@ -136,52 +148,57 @@ class SecurityEmployeeController extends Controller
         $this->authorize('Edit Security Employees');
         try {
             DB::beginTransaction();
-            $data    = $request->validated();
-            $oldData = $securityEmployee->toArray();
+            $data = $request->validated();
+            $company = Company::findOrFail($data['company_id']);
+            $data['agent_id'] = $company->agent_id;
 
             if ($request->hasFile('photo')) {
-                Storage::disk('public')->delete($securityEmployee->photo);
+                if ($securityEmployee->photo) {
+                    Storage::disk('public')->delete($securityEmployee->photo);
+                }
                 $data['photo'] = $request->file('photo')->store('employees/photos', 'public');
             }
             if ($request->hasFile('id_proof_file')) {
-                Storage::disk('public')->delete($securityEmployee->id_proof_file);
+                if ($securityEmployee->id_proof_file) {
+                    Storage::disk('public')->delete($securityEmployee->id_proof_file);
+                }
                 $data['id_proof_file'] = $request->file('id_proof_file')->store('employees/id-proofs', 'public');
             }
 
             $salaryChanged = (float) $data['daily_salary'] !== (float) $securityEmployee->daily_salary;
-            $agentChanged  = (int) $data['agent_id'] !== (int) $securityEmployee->agent_id;
+            $agentChanged = (int) $data['agent_id'] !== (int) $securityEmployee->agent_id;
 
             $securityEmployee->update($data);
 
-            // If salary/rate changed, add new rate row (non-retroactive)
             if ($salaryChanged) {
                 EmployeeSalaryRate::create([
-                    'employee_id'    => $securityEmployee->id,
-                    'daily_salary'   => $data['daily_salary'],
+                    'employee_id' => $securityEmployee->id,
+                    'daily_salary' => $data['daily_salary'],
                     'effective_from' => Carbon::today()->toDateString(),
                 ]);
             }
 
-            // If agent changed, close old assignment and open new one
             if ($agentChanged) {
                 EmployeeAgentAssignment::where('employee_id', $securityEmployee->id)
                     ->whereNull('effective_to')
                     ->update(['effective_to' => Carbon::today()->toDateString()]);
 
                 EmployeeAgentAssignment::create([
-                    'employee_id'   => $securityEmployee->id,
-                    'agent_id'      => $data['agent_id'],
-                    'effective_from'=> Carbon::today()->toDateString(),
-                    'effective_to'  => null,
+                    'employee_id' => $securityEmployee->id,
+                    'agent_id' => $data['agent_id'],
+                    'effective_from' => Carbon::today()->toDateString(),
+                    'effective_to' => null,
                 ]);
             }
 
             DB::commit();
+
             return redirect()->route('admin.security-employees.index')->with('success', 'Employee updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('[SecurityEmployeeController@update] Exception: ' . $e->getMessage());
-            return back()->withErrors(['name' => 'Error: ' . $e->getMessage()])->withInput();
+            Log::error('[SecurityEmployeeController@update] Exception: '.$e->getMessage());
+
+            return back()->withErrors(['name' => 'Error: '.$e->getMessage()])->withInput();
         }
     }
 
@@ -190,9 +207,11 @@ class SecurityEmployeeController extends Controller
         $this->authorize('Delete Security Employees');
         try {
             SecurityEmployee::findOrFail($id)->delete();
+
             return response()->json(['success' => true, 'message' => 'Employee deleted successfully.']);
         } catch (\Exception $e) {
-            Log::error('[SecurityEmployeeController@destroy] Exception: ' . $e->getMessage());
+            Log::error('[SecurityEmployeeController@destroy] Exception: '.$e->getMessage());
+
             return response()->json(['success' => false, 'message' => $e->getMessage()]);
         }
     }
@@ -202,9 +221,11 @@ class SecurityEmployeeController extends Controller
         $this->authorize('Restore Security Employees');
         try {
             SecurityEmployee::withTrashed()->findOrFail($id)->restore();
+
             return response()->json(['success' => true, 'message' => 'Employee restored successfully.']);
         } catch (\Exception $e) {
-            Log::error('[SecurityEmployeeController@restore] Exception: ' . $e->getMessage());
+            Log::error('[SecurityEmployeeController@restore] Exception: '.$e->getMessage());
+
             return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
     }

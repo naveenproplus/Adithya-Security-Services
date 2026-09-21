@@ -13,9 +13,9 @@ class SettingSeeder extends Seeder
      */
     public function run()
     {
-        Setting::setValue('app_date_format', 'Y-m-d');
-        Setting::setValue('app_time_format', 'H:i:s');
-        Setting::setValue('app_date_time_format', 'Y-m-d H:i');
+        Setting::setValue('app_date_format', 'd M Y');
+        Setting::setValue('app_time_format', 'h:i A');
+        Setting::setValue('app_date_time_format', 'd M Y h:i A');
         Setting::setValue('app_logo', '');
         Setting::setValue('app_address', '');
         Setting::setValue('app_email', '');

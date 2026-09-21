@@ -24,6 +24,7 @@
                         <th class="text-center">Name</th>
                         <th class="text-center">Mobile</th>
                         <th class="text-center">Email</th>
+                        <th class="text-center">Companies</th>
                         <th class="text-center">Employees</th>
                         <th class="text-center">Status</th>
                         @can('Password Agents')
@@ -47,6 +48,7 @@
             {data: 'name', className: 'text-start'},
             {data: 'mobile', className: 'text-start'},
             {data: 'email', className: 'text-start'},
+            {data: 'company_count', className: 'text-center'},
             {data: 'employee_count', className: 'text-center'},
             {data: 'status', className: 'text-center'},
         ];

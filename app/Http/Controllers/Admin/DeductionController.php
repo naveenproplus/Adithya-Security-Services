@@ -32,7 +32,7 @@ class DeductionController extends Controller
                 ->make(true);
         }
 
-        $employees     = SecurityEmployee::where('is_active', true)->orderBy('name')->get();
+        $employees     = SecurityEmployee::with('company')->where('is_active', true)->orderBy('name')->get();
         $recentPeriods = $this->periodService->getRecentPeriods(6);
         return view('admin.deductions.index', compact('employees', 'recentPeriods'));
     }
@@ -40,7 +40,7 @@ class DeductionController extends Controller
     public function create(Request $request)
     {
         $this->authorize('Create Deductions');
-        $employees     = SecurityEmployee::where('is_active', true)->orderBy('name')->get();
+        $employees     = SecurityEmployee::with('company')->where('is_active', true)->orderBy('name')->get();
         $recentPeriods = $this->periodService->getRecentPeriods(6);
         return view('admin.deductions.create', compact('employees', 'recentPeriods'));
     }
@@ -62,7 +62,7 @@ class DeductionController extends Controller
     public function edit(SalaryDeduction $deduction)
     {
         $this->authorize('Edit Deductions');
-        $employees     = SecurityEmployee::where('is_active', true)->orderBy('name')->get();
+        $employees     = SecurityEmployee::with('company')->where('is_active', true)->orderBy('name')->get();
         $recentPeriods = $this->periodService->getRecentPeriods(6);
         return view('admin.deductions.edit', compact('deduction', 'employees', 'recentPeriods'));
     }

@@ -21,6 +21,7 @@ class EmployeeController extends Controller
         $employees = SecurityEmployee::where('agent_id', $agent->id)
             ->where('is_active', true)
             ->with([
+                'company:id,name',
                 'attendances' => fn ($q) => $q->whereDate('date', $today),
             ])
             ->orderBy('name')
@@ -41,7 +42,7 @@ class EmployeeController extends Controller
             return response()->json(['success' => false, 'message' => 'Employee not found.'], 404);
         }
 
-        $employee->load(['salaryRates', 'attendances' => fn ($q) => $q->orderByDesc('date')->limit(30)]);
+        $employee->load(['company:id,name', 'salaryRates', 'attendances' => fn ($q) => $q->orderByDesc('date')->limit(30)]);
 
         return response()->json([
             'success' => true,
@@ -52,17 +53,18 @@ class EmployeeController extends Controller
     private function formatEmployee(SecurityEmployee $e, bool $detailed = false): array
     {
         $data = [
-            'id'            => $e->id,
-            'name'          => $e->name,
-            'mobile'        => $e->mobile,
-            'work_location' => $e->work_location,
-            'daily_salary'  => (float) $e->daily_salary,
-            'photo_url'     => $e->photo ? Storage::url($e->photo) : null,
-            'attendance'    => $e->relationLoaded('attendances')
+            'id' => $e->id,
+            'name' => $e->name,
+            'mobile' => $e->mobile,
+            'company_id' => $e->company_id,
+            'company_name' => $e->company?->name,
+            'daily_salary' => (float) $e->daily_salary,
+            'photo_url' => $e->photo ? Storage::url($e->photo) : null,
+            'attendance' => $e->relationLoaded('attendances')
                 ? $e->attendances->map(fn ($a) => [
-                    'date'   => $a->date->toDateString(),
+                    'date' => $a->date->toDateString(),
                     'status' => $a->status,
-                    'shift'  => $a->shift,
+                    'shift' => $a->shift,
                 ])->values()->all()
                 : [],
         ];

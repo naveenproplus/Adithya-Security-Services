@@ -48,6 +48,9 @@ class AgentController extends Controller
             ->addColumn('employee_count', function (Agent $agent) {
                 return $agent->securityEmployees()->count();
             })
+            ->addColumn('company_count', function (Agent $agent) {
+                return $agent->companies()->count();
+            })
             ->addColumn('actions', function (Agent $agent) {
                 $canRestore = auth()->user()->can('Restore Agents');
                 $canEdit    = auth()->user()->can('Edit Agents');
@@ -107,7 +110,10 @@ class AgentController extends Controller
     public function show(Agent $agent)
     {
         $this->authorize('View Agents');
-        $agent->load(['securityEmployees' => fn($q) => $q->with('agent')]);
+        $agent->load([
+            'companies',
+            'securityEmployees' => fn ($q) => $q->with('company'),
+        ]);
         return view('admin.agents.show', compact('agent'));
     }
 

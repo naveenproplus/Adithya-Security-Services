@@ -20,7 +20,7 @@
                     <select name="employee_id" class="form-control select2" required>
                         <option value="">-- Select Employee --</option>
                         @foreach($employees as $emp)
-                            <option value="{{ $emp->id }}" {{ old('employee_id', $preEmployee?->id) == $emp->id ? 'selected' : '' }}>{{ $emp->name }} — {{ $emp->work_location }}</option>
+                            <option value="{{ $emp->id }}" {{ old('employee_id', $preEmployee?->id) == $emp->id ? 'selected' : '' }}>{{ $emp->name }} — {{ $emp->company?->name ?? '—' }}</option>
                         @endforeach
                     </select>
                 </div>

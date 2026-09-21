@@ -58,3 +58,123 @@ function EncryptDecrypt($action, $string){
     }
     return $output;
 }
+
+/**
+ * Format a date using the app_date_format setting (default: d M Y).
+ */
+function format_date($value, ?string $fallback = '—'): string
+{
+    $carbon = parse_app_date($value);
+    if (! $carbon) {
+        return $fallback ?? '—';
+    }
+
+    return $carbon->timezone(config('app.timezone'))->format(\App\Models\Setting::getAppDateFormat());
+}
+
+/**
+ * Format a time using the app_time_format setting (default: h:i A).
+ */
+function format_time($value, ?string $fallback = '—'): string
+{
+    $carbon = parse_app_date($value);
+    if (! $carbon) {
+        return $fallback ?? '—';
+    }
+
+    return $carbon->timezone(config('app.timezone'))->format(\App\Models\Setting::getAppTimeFormat());
+}
+
+/**
+ * Format a date-time using the app_date_time_format setting (default: d M Y h:i A).
+ */
+function format_datetime($value, ?string $fallback = '—'): string
+{
+    $carbon = parse_app_date($value);
+    if (! $carbon) {
+        return $fallback ?? '—';
+    }
+
+    return $carbon->timezone(config('app.timezone'))->format(\App\Models\Setting::getAppDateTimeFormat());
+}
+
+/**
+ * @param  mixed  $value
+ */
+function parse_app_date($value): ?\Carbon\Carbon
+{
+    if ($value === null || $value === '') {
+        return null;
+    }
+
+    if ($value instanceof \Carbon\CarbonInterface) {
+        return \Carbon\Carbon::instance($value);
+    }
+
+    if ($value instanceof \DateTimeInterface) {
+        return \Carbon\Carbon::instance($value);
+    }
+
+    try {
+        return \Carbon\Carbon::parse((string) $value);
+    } catch (\Throwable) {
+        return null;
+    }
+}
+
+/**
+ * Format a scalar for human-friendly display (formats ISO date strings).
+ */
+function format_display_value($value): string
+{
+    if ($value === null) {
+        return 'null';
+    }
+
+    if (is_bool($value)) {
+        return $value ? 'true' : 'false';
+    }
+
+    if (is_array($value)) {
+        return json_encode($value, JSON_UNESCAPED_UNICODE);
+    }
+
+    if (! is_string($value) && ! is_numeric($value)) {
+        return (string) $value;
+    }
+
+    $string = (string) $value;
+
+    // ISO-8601 / Laravel serialized Carbon (e.g. 2026-09-20T18:30:00.000000Z)
+    if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $string)) {
+        return format_datetime($string);
+    }
+
+    // Plain date Y-m-d
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $string)) {
+        return format_date($string);
+    }
+
+    return $string;
+}
+
+/**
+ * Recursively format date-like values inside arrays for display dumps.
+ */
+function format_display_array($data): array
+{
+    if (! is_array($data)) {
+        return [];
+    }
+
+    $out = [];
+    foreach ($data as $key => $value) {
+        if (is_array($value)) {
+            $out[$key] = format_display_array($value);
+        } else {
+            $out[$key] = format_display_value($value);
+        }
+    }
+
+    return $out;
+}

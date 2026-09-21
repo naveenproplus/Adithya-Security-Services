@@ -54,4 +54,19 @@ class Setting extends Model
     {
         return (int) self::getValue('attendance_backdate_limit_days', 2);
     }
+
+    public static function getAppDateFormat(): string
+    {
+        return (string) self::getValue('app_date_format', 'd M Y');
+    }
+
+    public static function getAppTimeFormat(): string
+    {
+        return (string) self::getValue('app_time_format', 'h:i A');
+    }
+
+    public static function getAppDateTimeFormat(): string
+    {
+        return (string) self::getValue('app_date_time_format', 'd M Y h:i A');
+    }
 }

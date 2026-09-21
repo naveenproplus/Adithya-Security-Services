@@ -28,7 +28,7 @@ class ReportController extends Controller
         $this->authorize('View Reports');
 
         if ($request->ajax()) {
-            $query = Attendance::with(['employee', 'agent'])
+            $query = Attendance::with(['employee.company', 'agent'])
                 ->when($request->date_from, fn($q) => $q->where('date', '>=', $request->date_from))
                 ->when($request->date_to,   fn($q) => $q->where('date', '<=', $request->date_to))
                 ->when($request->agent_id,  fn($q) => $q->where('agent_id', $request->agent_id))
@@ -38,8 +38,9 @@ class ReportController extends Controller
             return app(DataTables::class)->eloquent($query)
                 ->addIndexColumn()
                 ->addColumn('employee_name',  fn($a) => $a->employee?->name ?? '—')
-                ->addColumn('work_location',  fn($a) => $a->employee?->work_location ?? '—')
+                ->addColumn('company_name',  fn($a) => $a->employee?->company?->name ?? '—')
                 ->addColumn('agent_name',     fn($a) => $a->agent?->name ?? '—')
+                ->editColumn('date', fn($a) => format_date($a->date))
                 ->addColumn('shift_label', fn($a) => $a->shiftLabel() ?? '—')
                 ->addColumn('status_badge', fn($a) =>
                     $a->status === 'present'
@@ -86,6 +87,7 @@ class ReportController extends Controller
             return app(DataTables::class)->eloquent($query)
                 ->addIndexColumn()
                 ->addColumn('employee_name',   fn($a) => $a->employee?->name ?? '—')
+                ->editColumn('date', fn($a) => format_date($a->date))
                 ->addColumn('formatted_amount',fn($a) => '₹' . number_format($a->amount, 2))
                 ->make(true);
         }
@@ -105,6 +107,7 @@ class ReportController extends Controller
 
             return app(DataTables::class)->eloquent($query)
                 ->addIndexColumn()
+                ->editColumn('date', fn($e) => format_date($e->date))
                 ->addColumn('formatted_amount', fn($e) => '₹' . number_format($e->amount, 2))
                 ->make(true);
         }

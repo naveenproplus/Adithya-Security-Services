@@ -66,7 +66,7 @@
                             <tbody>
                                 @foreach($revenues as $r)
                                     <tr>
-                                        <td>{{ $r->date->format('d M Y') }}</td>
+                                        <td>{{ format_date($r->date) }}</td>
                                         <td>{{ $r->client_label ?? '—' }}</td>
                                         <td>{{ $r->salary_period ?? '—' }}</td>
                                         <td class="text-end">₹{{ number_format($r->amount, 2) }}</td>

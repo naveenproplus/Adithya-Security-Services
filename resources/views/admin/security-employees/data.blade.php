@@ -77,26 +77,19 @@
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <label class="form-label">Assigned Agent <span class="text-danger">*</span></label>
-                    <select name="agent_id" class="form-control select2 @error('agent_id') is-invalid @enderror" required>
-                        <option value="">-- Select Agent --</option>
-                        @foreach($agents as $agent)
-                            <option value="{{ $agent->id }}" {{ old('agent_id', $item?->agent_id) == $agent->id ? 'selected' : '' }}>
-                                {{ $agent->name }} ({{ $agent->mobile }})
+                    <label class="form-label">Company <span class="text-danger">*</span></label>
+                    <select name="company_id" class="form-control select2 @error('company_id') is-invalid @enderror" required>
+                        <option value="">-- Select Company --</option>
+                        @foreach($companies as $company)
+                            <option value="{{ $company->id }}" {{ old('company_id', $item?->company_id) == $company->id ? 'selected' : '' }}>
+                                {{ $company->name }} ({{ $company->agent?->name }} - {{ $company->agent?->mobile }})
                             </option>
                         @endforeach
                     </select>
-                    @error('agent_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    @error('company_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     @if($item)
-                        <small class="text-muted">Changing the agent will close the current assignment and create a new one from today.</small>
+                        <small class="text-muted">Changing company may reassign the agent from today if the company's agent differs.</small>
                     @endif
-                </div>
-
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Work Location <span class="text-danger">*</span></label>
-                    <input type="text" name="work_location" class="form-control @error('work_location') is-invalid @enderror"
-                           value="{{ old('work_location', $item?->work_location) }}" required placeholder="e.g. ABC Pvt Ltd, Coimbatore">
-                    @error('work_location')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="col-md-4 mb-3">

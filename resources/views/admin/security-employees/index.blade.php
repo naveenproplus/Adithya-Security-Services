@@ -23,7 +23,7 @@
                         <th class="text-center">S.No</th>
                         <th>Name</th>
                         <th>Mobile</th>
-                        <th>Work Location</th>
+                        <th>Company</th>
                         <th>Agent</th>
                         <th class="text-center">Daily Salary</th>
                         <th class="text-center">Status</th>
@@ -53,7 +53,7 @@
                     {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center'},
                     {data: 'name'},
                     {data: 'mobile'},
-                    {data: 'work_location'},
+                    {data: 'company_name'},
                     {data: 'agent_name'},
                     {data: 'formatted_salary', className: 'text-center'},
                     {data: 'status', className: 'text-center'},

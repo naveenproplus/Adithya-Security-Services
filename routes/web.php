@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActionLogController;
 use App\Http\Controllers\Admin\AgentController;
+use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\AdvanceController;
 use App\Http\Controllers\Admin\BackupController;
@@ -70,6 +71,10 @@ Route::middleware(['admin'])->group(function () {
     // Agents
     Route::resource('agents', AgentController::class, ['as' => 'admin']);
     Route::post('agents/{id}/restore', [AgentController::class, 'restore'])->name('admin.agents.restore');
+
+    // Companies
+    Route::resource('companies', CompanyController::class, ['as' => 'admin']);
+    Route::post('companies/{id}/restore', [CompanyController::class, 'restore'])->name('admin.companies.restore');
 
     // Security Employees
     Route::resource('security-employees', SecurityEmployeeController::class, ['as' => 'admin']);

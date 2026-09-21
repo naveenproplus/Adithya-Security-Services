@@ -20,7 +20,7 @@
                         </div>
                     @endif
                     <h5 class="mb-1">{{ $employee->name }}</h5>
-                    <p class="text-muted mb-1">{{ $employee->work_location }}</p>
+                    <p class="text-muted mb-1">{{ $employee->company?->name ?? '—' }}</p>
                     @if($employee->is_active)
                         <span class="badge bg-success-transparent">Active</span>
                     @else
@@ -29,6 +29,7 @@
                 </div>
                 <div class="card-body pt-0">
                     <table class="table table-sm table-borderless mb-0">
+                        <tr><td class="text-muted">Company</td><td>{{ $employee->company?->name ?? '—' }}</td></tr>
                         <tr><td class="text-muted">Agent</td><td>{{ $employee->agent?->name ?? '—' }}</td></tr>
                         <tr><td class="text-muted">Mobile</td><td>{{ $employee->mobile ?? '—' }}</td></tr>
                         <tr><td class="text-muted">Daily Salary</td><td>₹{{ number_format($employee->daily_salary, 2) }} / shift</td></tr>
@@ -77,7 +78,7 @@
                                     <tbody>
                                         @foreach($employee->salarySummaries()->orderByDesc('period_start')->get() as $summary)
                                             <tr>
-                                                <td>{{ $summary->period_start->format('d M') }} – {{ $summary->period_end->format('d M Y') }}</td>
+                                                <td>{{ format_date($summary->period_start) }} – {{ format_date($summary->period_end) }}</td>
                                                 <td class="text-center">{{ $summary->present_days }}</td>
                                                 <td class="text-center">{{ $summary->absent_days }}</td>
                                                 <td>₹{{ number_format($summary->gross_salary, 2) }}</td>
@@ -108,8 +109,8 @@
                                     @foreach($employee->assignments()->with('agent')->orderByDesc('effective_from')->get() as $assignment)
                                         <tr>
                                             <td>{{ $assignment->agent?->name ?? '—' }}</td>
-                                            <td>{{ $assignment->effective_from->format('d M Y') }}</td>
-                                            <td>{{ $assignment->effective_to ? $assignment->effective_to->format('d M Y') : '<span class="badge bg-success-transparent">Current</span>' }}</td>
+                                            <td>{{ format_date($assignment->effective_from) }}</td>
+                                            <td>{!! $assignment->effective_to ? e(format_date($assignment->effective_to)) : '<span class="badge bg-success-transparent">Current</span>' !!}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -135,7 +136,7 @@
                                     <tbody>
                                         @foreach($employee->advances()->orderByDesc('date')->get() as $advance)
                                             <tr>
-                                                <td>{{ $advance->date->format('d M Y') }}</td>
+                                                <td>{{ format_date($advance->date) }}</td>
                                                 <td>{{ $advance->salary_period }}</td>
                                                 <td>₹{{ number_format($advance->amount, 2) }}</td>
                                                 <td>{{ $advance->notes ?? '—' }}</td>

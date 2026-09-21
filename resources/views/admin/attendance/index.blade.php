@@ -57,7 +57,7 @@
                     <tr>
                         <th class="text-center">S.No</th>
                         <th>Employee</th>
-                        <th>Work Location</th>
+                        <th>Company</th>
                         <th>Agent</th>
                         <th class="text-center">Date</th>
                         <th class="text-center">Status</th>
@@ -124,7 +124,7 @@ $(function () {
     const columns = [
         {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center'},
         {data: 'employee_name'},
-        {data: 'work_location'},
+        {data: 'company_name'},
         {data: 'agent_name'},
         {data: 'date', className: 'text-center'},
         {data: 'status_badge', className: 'text-center'},

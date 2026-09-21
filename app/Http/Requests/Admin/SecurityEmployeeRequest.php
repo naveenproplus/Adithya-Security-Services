@@ -14,10 +14,9 @@ class SecurityEmployeeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'agent_id'        => 'required|exists:agents,id',
+            'company_id'      => 'required|exists:companies,id',
             'name'            => 'required|string|max:255',
             'mobile'          => 'nullable|numeric|digits_between:10,15',
-            'work_location'   => 'required|string|max:255',
             'daily_salary'    => 'required|numeric|min:0',
             'address'         => 'nullable|string|max:500',
             'id_proof_type'   => 'nullable|string|max:50',

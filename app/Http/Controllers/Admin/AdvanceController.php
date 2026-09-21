@@ -24,6 +24,7 @@ class AdvanceController extends Controller
                 ->addIndexColumn()
                 ->addColumn('employee_name', fn($a) => $a->employee?->name ?? '—')
                 ->addColumn('recorded_by_name', fn($a) => $a->recordedBy?->name ?? '—')
+                ->editColumn('date', fn($a) => format_date($a->date))
                 ->addColumn('formatted_amount', fn($a) => '₹' . number_format($a->amount, 2))
                 ->addColumn('actions', function ($a) {
                     if (! auth()->user()->can('Delete Advances')) return '';
@@ -33,7 +34,7 @@ class AdvanceController extends Controller
                 ->make(true);
         }
 
-        $employees     = SecurityEmployee::where('is_active', true)->orderBy('name')->get();
+        $employees     = SecurityEmployee::with('company')->where('is_active', true)->orderBy('name')->get();
         $recentPeriods = $this->periodService->getRecentPeriods(6);
         $preEmployee   = $request->employee_id ? SecurityEmployee::find($request->employee_id) : null;
 
@@ -43,7 +44,7 @@ class AdvanceController extends Controller
     public function create(Request $request)
     {
         $this->authorize('Create Advances');
-        $employees     = SecurityEmployee::where('is_active', true)->orderBy('name')->get();
+        $employees     = SecurityEmployee::with('company')->where('is_active', true)->orderBy('name')->get();
         $recentPeriods = $this->periodService->getRecentPeriods(6);
         $preEmployee   = $request->employee_id ? SecurityEmployee::find($request->employee_id) : null;
         return view('admin.advances.create', compact('employees', 'recentPeriods', 'preEmployee'));
@@ -68,7 +69,7 @@ class AdvanceController extends Controller
     public function edit(Advance $advance)
     {
         $this->authorize('Edit Advances');
-        $employees     = SecurityEmployee::where('is_active', true)->orderBy('name')->get();
+        $employees     = SecurityEmployee::with('company')->where('is_active', true)->orderBy('name')->get();
         $recentPeriods = $this->periodService->getRecentPeriods(6);
         return view('admin.advances.edit', compact('advance', 'employees', 'recentPeriods'));
     }

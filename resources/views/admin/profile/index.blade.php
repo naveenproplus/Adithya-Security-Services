@@ -117,7 +117,7 @@
                                                                 <i class="ri-cake-2-line text-success align-middle fs-15"></i>
                                                             </span>
                                                             <span class="fw-medium text-default">DOB :</span>
-                                                            {{ \Illuminate\Support\Carbon::parse($user->dob)->format('d M, Y') }}
+                                                            {{ format_date($user->dob) }}
                                                         </div>
                                                     @endif
                                                     <div class="mb-0 d-flex align-items-center gap-1 flex-wrap">
@@ -180,7 +180,7 @@
                                                                 </span>
                                                                 <span>
                                                                     <p class="mb-0 fw-semibold">Joined :</p>
-                                                                    <span class="fs-12 text-muted">{{ optional($user->created_at)->format('d M, Y') ?? '—' }}</span>
+                                                                    <span class="fs-12 text-muted">{{ format_date($user->created_at) }}</span>
                                                                 </span>
                                                             </div>
                                                             @if($user->user_name)
@@ -234,7 +234,7 @@
                                                     @endif
 
                                                     <div class="col-sm-4 fw-medium text-muted">Joined</div>
-                                                    <div class="col-sm-8">{{ optional($user->created_at)->format('d M, Y') ?? '—' }}</div>
+                                                    <div class="col-sm-8">{{ format_date($user->created_at) }}</div>
                                                 </div>
                                             </div>
                                         </div>
