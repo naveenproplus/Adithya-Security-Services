@@ -20,7 +20,7 @@ class SettingSeeder extends Seeder
             'app_time_format' => 'h:i A',
             'app_date_time_format' => 'd M Y h:i A',
             'app_logo' => '',
-            'app_address' => 'Hyderabad, Telangana, India',
+            'app_address' => 'Coimbatore, Tamil Nadu, India',
             'app_email' => 'info@adithyasecurity.com',
             'app_mobile' => '9000000000',
             'app_whatsapp' => '9000000000',
