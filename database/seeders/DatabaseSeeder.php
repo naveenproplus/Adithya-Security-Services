@@ -18,7 +18,6 @@ class DatabaseSeeder extends Seeder
         // User::factory(10)->create();
 
         $this->call(PermissionSeeder::class);
-        $this->call(SettingMasterSeeder::class);
         $this->call(SettingSeeder::class);
         $this->call(AgentSeeder::class);
         $this->call(CompanySeeder::class);
