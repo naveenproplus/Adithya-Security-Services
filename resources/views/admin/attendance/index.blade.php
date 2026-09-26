@@ -13,17 +13,26 @@
     <div class="card-body">
 
         <!-- Filters -->
-        <div class="row mb-3">
+        <div class="row mb-3 g-3">
             <div class="col-md-2">
                 <label class="form-label">Date</label>
                 <input type="date" id="filter_date" class="form-control" value="{{ $today }}">
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label class="form-label">Agent</label>
                 <select id="filter_agent_id" class="form-control select2">
                     <option value="">All Agents</option>
                     @foreach($agents as $agent)
                         <option value="{{ $agent->id }}">{{ $agent->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Company</label>
+                <select id="filter_company_id" class="form-control select2">
+                    <option value="">All Companies</option>
+                    @foreach($companies as $company)
+                        <option value="{{ $company->id }}">{{ $company->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -44,7 +53,7 @@
                     <option value="both">Both</option>
                 </select>
             </div>
-            <div class="col-md-3 d-flex align-items-end">
+            <div class="col-md-2 d-flex align-items-end">
                 <button type="button" class="btn btn-primary btn-wave w-100" onclick="applyFilters()">
                     <i class="ri-filter-line me-1"></i> Apply Filters
                 </button>
@@ -144,6 +153,7 @@ $(function () {
             data: function(d) {
                 d.filter_date       = $('#filter_date').val();
                 d.filter_agent_id   = $('#filter_agent_id').val();
+                d.filter_company_id = $('#filter_company_id').val();
                 d.filter_status     = $('#filter_status').val();
                 d.filter_shift      = $('#filter_shift').val();
                 return d;

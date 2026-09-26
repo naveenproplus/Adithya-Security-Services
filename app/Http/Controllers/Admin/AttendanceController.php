@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Agent;
 use App\Models\Attendance;
+use App\Models\Company;
 use App\Models\SecurityEmployee;
 use App\Services\SalaryCalculationService;
 use Carbon\Carbon;
@@ -26,10 +27,11 @@ class AttendanceController extends Controller
         }
 
         $agents    = Agent::where('is_active', true)->orderBy('name')->get();
+        $companies = Company::where('is_active', true)->orderBy('name')->get();
         $employees = SecurityEmployee::where('is_active', true)->orderBy('name')->get();
         $today     = Carbon::today()->toDateString();
 
-        return view('admin.attendance.index', compact('agents', 'employees', 'today'));
+        return view('admin.attendance.index', compact('agents', 'companies', 'employees', 'today'));
     }
 
     protected function indexAPI(Request $request, DataTables $datatables)
@@ -37,6 +39,9 @@ class AttendanceController extends Controller
         $query = Attendance::with(['employee.company', 'agent'])
             ->when($request->filter_date, fn ($q) => $q->where('date', $request->filter_date))
             ->when($request->filter_agent_id, fn ($q) => $q->where('agent_id', $request->filter_agent_id))
+            ->when($request->filter_company_id, function ($q) use ($request) {
+                $q->whereHas('employee', fn ($eq) => $eq->where('company_id', $request->filter_company_id));
+            })
             ->when($request->filter_employee_id, fn ($q) => $q->where('employee_id', $request->filter_employee_id))
             ->when($request->filter_status, fn ($q) => $q->where('status', $request->filter_status))
             ->when($request->filter_shift, fn ($q) => $q->where('shift', $request->filter_shift));
